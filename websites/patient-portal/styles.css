@@ -3009,411 +3009,747 @@ h1 {
    ========================================================================== */
 
 /* ==========================================================================
-   SIGN IN SCREEN (Spatial Glass Architecture & MediPath Brand)
+   SPATIAL UI & LIQUID GLASS AUTHENTICATION (MediPath Spatial Experience)
    ========================================================================== */
 
-.signin-screen {
+.spatial-auth-screen {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
-  background: var(--canvas-gradient);
-  position: relative;
+  padding: 84px 24px 44px;
   overflow: hidden;
+  background: var(--canvas);
+  transition: background 0.3s ease;
 }
 
-.signin-screen::before {
-  content: "";
+/* Fluid Animated Orbs & Spatial Backdrop */
+.spatial-backdrop {
   position: absolute;
-  width: 600px;
-  height: 600px;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.spatial-grid-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(13, 148, 136, 0.12) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 36px 36px, 72px 72px, 72px 72px;
+  opacity: 0.65;
+}
+
+[data-theme="dark"] .spatial-grid-pattern {
+  opacity: 0.45;
+  background-image:
+    radial-gradient(rgba(45, 212, 191, 0.15) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}
+
+.liquid-orb {
+  position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--brand-teal-glow) 0%, transparent 70%);
-  top: -150px;
-  left: 50%;
-  transform: translateX(-50%);
+  filter: blur(80px);
+  opacity: 0.55;
+  mix-blend-mode: multiply;
   pointer-events: none;
-  animation: ambient-glow 8s ease-in-out infinite alternate;
+  animation: orb-drift 22s ease-in-out infinite alternate;
 }
 
-@keyframes ambient-glow {
-  0% { opacity: 0.45; transform: translateX(-50%) scale(0.95); }
-  100% { opacity: 0.8; transform: translateX(-50%) scale(1.05); }
+[data-theme="dark"] .liquid-orb {
+  opacity: 0.42;
+  mix-blend-mode: screen;
+  filter: blur(95px);
 }
 
-.signin-card {
-  width: 100%;
-  max-width: 460px;
-  padding: 36px 32px 28px;
-  border-radius: 24px;
-  background: var(--surface-card);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid var(--border);
-  border-top: 1px solid var(--glass-highlight);
-  border-left: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: var(--shadow-modal), 0 20px 50px -10px rgba(15, 118, 110, 0.12);
-  animation: signature-card-in 0.65s var(--ease-spring);
-  position: relative;
-  overflow: hidden;
-  z-index: 2;
+.liquid-orb-teal {
+  width: 620px;
+  height: 620px;
+  top: -120px;
+  left: -80px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.55) 0%, rgba(15, 118, 110, 0.25) 50%, transparent 70%);
+  animation-duration: 24s;
 }
 
-.signin-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 30%, rgba(255, 255, 255, 0.85) 70%, transparent 100%);
-  pointer-events: none;
+.liquid-orb-cyan {
+  width: 580px;
+  height: 580px;
+  top: 15%;
+  right: -100px;
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.45) 0%, rgba(56, 189, 248, 0.22) 50%, transparent 70%);
+  animation-duration: 28s;
+  animation-delay: -6s;
 }
 
-@keyframes signature-card-in {
+.liquid-orb-violet {
+  width: 520px;
+  height: 520px;
+  bottom: -100px;
+  left: 25%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.38) 0%, rgba(139, 92, 246, 0.16) 50%, transparent 70%);
+  animation-duration: 26s;
+  animation-delay: -12s;
+}
+
+@keyframes orb-drift {
   0% {
-    opacity: 0;
-    transform: translateY(16px) scale(0.98);
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(40px, 30px) scale(1.08);
   }
   100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate(-30px, -20px) scale(0.95);
   }
 }
 
-/* Brand Showcase Lockup */
-.signin-brand-showcase {
+/* Floating Top Controls Bar */
+.spatial-top-bar {
+  position: absolute;
+  top: 24px;
+  left: 32px;
+  right: 32px;
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-  text-align: center;
+  z-index: 10;
+  pointer-events: auto;
 }
 
-.signin-logo-emblem {
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid var(--border-accent);
-  box-shadow: 0 8px 24px var(--brand-teal-glow), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-  display: grid;
-  place-items: center;
-  margin: 0 auto 12px;
-  transition: transform 0.25s var(--ease-spring);
+@media (max-width: 640px) {
+  .spatial-top-bar {
+    top: 16px;
+    left: 16px;
+    right: 16px;
+  }
 }
 
-.signin-card:hover .signin-logo-emblem {
-  transform: translateY(-2px) scale(1.02);
-}
-
-.signin-emblem-img {
-  width: 42px;
-  height: 42px;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 2px 4px rgba(15, 118, 110, 0.2));
-}
-
-.signin-wordmark-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-.signin-wordmark-img {
-  height: 34px;
-  width: auto;
-  max-width: 165px;
-  object-fit: contain;
-  display: block;
-}
-
-.signin-portal-tag {
-  display: inline-block;
-  padding: 3px 12px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.1px;
-  text-transform: uppercase;
-  color: var(--brand-teal);
-  background: var(--brand-teal-light);
-  border-radius: 12px;
-  border: 1px solid var(--border-accent);
-}
-
-.signin-intro {
-  margin-bottom: 18px;
-  text-align: center;
-}
-
-.signin-intro h1 {
-  margin: 0 0 6px;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--text-primary);
-}
-
-.signin-intro p {
-  margin: 0 auto;
-  max-width: 380px;
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-/* Quick Role Selection Pills */
-.signin-role-pills {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 0 0 20px;
-  flex-wrap: wrap;
-}
-
-.role-pills-label {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-right: 2px;
-}
-
-.role-pill-btn {
+.spatial-node-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 18px;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 1px inset rgba(255, 255, 255, 0.8);
   font-size: 11.5px;
   font-weight: 600;
   color: var(--text-secondary);
-  background: var(--surface-glass);
-  border: 1px solid var(--border);
-  cursor: pointer;
-  transition: all 0.16s ease;
 }
 
-.role-pill-btn:hover {
-  background: var(--nav-hover-bg);
-  border-color: var(--border-strong);
+[data-theme="dark"] .spatial-node-badge {
+  background: rgba(15, 28, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), 0 1px 1px inset rgba(255, 255, 255, 0.1);
+  color: var(--text-secondary);
 }
 
-.role-pill-btn.is-active {
-  background: var(--brand-teal-light);
-  border-color: var(--brand-teal);
-  color: var(--brand-teal);
-  box-shadow: 0 0 0 2px var(--brand-teal-glow);
-}
-
-.pill-dot {
+.node-pulse-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  display: inline-block;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  animation: pulse-dot 2s infinite ease-in-out;
 }
 
-.role-dot-admin {
-  background: #0F766E;
+@keyframes pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
 }
 
-.role-dot-doctor {
-  background: #2563EB;
+.spatial-theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 1px inset rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.role-dot-front-desk {
-  background: #8B5CF6;
+[data-theme="dark"] .spatial-theme-pill {
+  background: rgba(15, 28, 42, 0.65);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), 0 1px 1px inset rgba(255, 255, 255, 0.1);
 }
 
-/* Form Fields */
-.signin-form {
+.spatial-theme-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand-teal);
+  box-shadow: 0 6px 20px rgba(13, 148, 136, 0.2);
+}
+
+.spatial-theme-pill svg {
+  width: 14px;
+  height: 14px;
+  color: var(--brand-teal);
+}
+
+/* ==========================================================================
+   THE SPATIAL LIQUID GLASS CARD (Main Stage)
+   ========================================================================== */
+
+.spatial-glass-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.spatial-liquid-card {
+  position: relative;
+  width: 100%;
+  border-radius: 32px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.44) 100%);
+  backdrop-filter: blur(48px) saturate(210%);
+  -webkit-backdrop-filter: blur(48px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 32px 84px -20px rgba(0, 32, 48, 0.18),
+    0 1px 2px 0 rgba(255, 255, 255, 0.9) inset,
+    0 -1px 2px 0 rgba(13, 148, 136, 0.1) inset;
+  padding: 38px 40px 32px;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] .spatial-liquid-card {
+  background: linear-gradient(145deg, rgba(18, 32, 48, 0.74) 0%, rgba(10, 20, 32, 0.54) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 36px 90px -20px rgba(0, 0, 0, 0.65),
+    0 1px 2px 0 rgba(255, 255, 255, 0.25) inset,
+    0 -1px 2px 0 rgba(13, 148, 136, 0.2) inset;
+}
+
+@media (max-width: 580px) {
+  .spatial-liquid-card {
+    padding: 30px 22px 26px;
+    border-radius: 26px;
+  }
+}
+
+/* Glass Specular Edge Light Reflection */
+.spatial-liquid-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .spatial-liquid-card::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+}
+
+/* Brand Lockup Header */
+.spatial-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+/* 3D Spatial Emblem Prism */
+.spatial-emblem-prism {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.9) 0%, rgba(230, 248, 245, 0.58) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 16px 36px -10px rgba(13, 148, 136, 0.28),
+    0 0 20px rgba(13, 148, 136, 0.12),
+    0 1px 2px rgba(255, 255, 255, 1) inset;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+[data-theme="dark"] .spatial-emblem-prism {
+  background: linear-gradient(145deg, rgba(26, 46, 68, 0.85) 0%, rgba(13, 148, 136, 0.25) 100%);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 16px 40px -8px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(45, 212, 191, 0.25),
+    0 1px 2px rgba(255, 255, 255, 0.35) inset;
+}
+
+.spatial-emblem-prism:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow:
+    0 20px 45px -8px rgba(13, 148, 136, 0.38),
+    0 0 30px rgba(13, 148, 136, 0.22);
+}
+
+.spatial-emblem-prism img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.08));
+}
+
+.spatial-wordmark-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.spatial-wordmark-wrap img {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+}
+
+.spatial-os-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.1);
+  border: 1px solid rgba(13, 148, 136, 0.25);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+  color: var(--brand-teal);
+  text-transform: uppercase;
+}
+
+[data-theme="dark"] .spatial-os-tag {
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.3);
+  color: #2dd4bf;
+}
+
+.spatial-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+}
+
+.spatial-card-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ==========================================================================
+   SPATIAL ROLE SELECTOR (Liquid Frosted Glass Tiles)
+   ========================================================================== */
+
+.spatial-role-group {
+  margin-bottom: 20px;
+}
+
+.spatial-role-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.spatial-role-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.spatial-role-hint {
+  font-size: 11.5px;
+  color: var(--brand-teal);
+  font-weight: 600;
+}
+
+.spatial-role-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.spatial-role-tile {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025), 0 1px 1px inset rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .spatial-role-tile {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 1px 1px inset rgba(255, 255, 255, 0.08);
+}
+
+.spatial-role-tile:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(13, 148, 136, 0.45);
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 8px 24px -4px rgba(13, 148, 136, 0.16);
+}
+
+[data-theme="dark"] .spatial-role-tile:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(45, 212, 191, 0.4);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
+}
+
+.spatial-role-tile.is-active {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.14) 0%, rgba(2, 132, 199, 0.08) 100%);
+  border: 1.5px solid #0d9488;
+  box-shadow:
+    0 0 0 3px rgba(13, 148, 136, 0.16),
+    0 10px 24px -6px rgba(13, 148, 136, 0.22);
+}
+
+[data-theme="dark"] .spatial-role-tile.is-active {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.18) 0%, rgba(56, 189, 248, 0.1) 100%);
+  border-color: #2dd4bf;
+  box-shadow:
+    0 0 0 3px rgba(45, 212, 191, 0.22),
+    0 10px 28px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* Spatial Role Badge Pill */
+.spatial-tile-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 750;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  position: relative;
+}
+
+.avatar-admin {
+  background: linear-gradient(135deg, #ccfbf1 0%, #99f6e4 100%);
+  color: #0f766e;
+}
+
+.avatar-doctor {
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  color: #0369a1;
+}
+
+.avatar-front-desk {
+  background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+  color: #7e22ce;
+}
+
+[data-theme="dark"] .avatar-admin {
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.45) 0%, rgba(20, 184, 166, 0.3) 100%);
+  color: #2dd4bf;
+  border-color: rgba(45, 212, 191, 0.3);
+}
+
+[data-theme="dark"] .avatar-doctor {
+  background: linear-gradient(135deg, rgba(3, 105, 161, 0.45) 0%, rgba(56, 189, 248, 0.3) 100%);
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+[data-theme="dark"] .avatar-front-desk {
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.45) 0%, rgba(192, 132, 252, 0.3) 100%);
+  color: #c084fc;
+  border-color: rgba(192, 132, 252, 0.3);
+}
+
+.spatial-tile-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spatial-tile-title {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.spatial-tile-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.spatial-tile-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.spatial-role-tile.is-active .spatial-tile-check {
+  background: #0d9488;
+  border-color: #0d9488;
+  box-shadow: 0 0 10px rgba(13, 148, 136, 0.4);
+}
+
+[data-theme="dark"] .spatial-role-tile.is-active .spatial-tile-check {
+  background: #2dd4bf;
+  border-color: #2dd4bf;
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.5);
+}
+
+.spatial-tile-check svg {
+  width: 13px;
+  height: 13px;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .spatial-role-tile.is-active .spatial-tile-check svg {
+  color: #0f172a;
+}
+
+/* ==========================================================================
+   SPATIAL CREDENTIALS INPUTS & LIQUID ACTION
+   ========================================================================== */
+
+.spatial-form {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  margin-bottom: 18px;
-  text-align: left;
+  margin-bottom: 20px;
 }
 
-.signin-field {
+.spatial-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.signin-field label {
+.spatial-field-label {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.signin-field-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.signin-help-link {
-  font-size: 11.5px;
-  color: var(--brand-teal);
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.signin-help-link:hover {
-  text-decoration: underline;
-}
-
-.signin-input-shell {
+.spatial-input-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.signin-field-icon {
+.spatial-input-icon {
   position: absolute;
-  left: 13px;
+  left: 14px;
   width: 17px;
   height: 17px;
   color: var(--text-muted);
   pointer-events: none;
 }
 
-.signin-input {
+.spatial-glass-input {
   width: 100%;
-  height: 44px;
-  padding: 0 38px 0 40px;
-  border-radius: var(--radius-md);
-  background: var(--surface-glass);
-  border: 1px solid var(--border);
+  height: 48px;
+  padding: 0 16px 0 42px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
   color: var(--text-primary);
-  font-size: 13px;
-  transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+  font-size: 13.5px;
+  transition: all 0.2s ease;
 }
 
-.signin-input:focus {
+[data-theme="dark"] .spatial-glass-input {
+  background: rgba(15, 28, 42, 0.45);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.spatial-glass-input:focus {
   outline: none;
+  background: rgba(255, 255, 255, 0.85);
   border-color: var(--brand-teal);
-  box-shadow: 0 0 0 3px var(--brand-teal-glow);
-  background: var(--surface-card);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.22);
 }
 
-.signin-pw-toggle {
+[data-theme="dark"] .spatial-glass-input:focus {
+  background: rgba(15, 28, 42, 0.75);
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.22);
+}
+
+.spatial-pw-input {
+  padding-right: 42px;
+}
+
+.spatial-pw-toggle {
   position: absolute;
-  right: 8px;
+  right: 12px;
   background: none;
   border: none;
-  padding: 6px;
-  cursor: pointer;
   color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
   display: grid;
   place-items: center;
   border-radius: 6px;
   transition: color 0.15s ease;
 }
 
-.signin-pw-toggle:hover {
+.spatial-pw-toggle:hover {
   color: var(--text-primary);
 }
 
-.signin-pw-toggle svg {
+.spatial-pw-toggle svg {
   width: 16px;
   height: 16px;
 }
 
-.signin-options {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin: -3px 0 3px;
-}
-
-.signin-checkbox-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
-  user-select: none;
-}
-
-.signin-checkbox {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--brand-teal);
-  cursor: pointer;
-}
-
-.signin-continue {
+/* Liquid Action Button */
+.spatial-liquid-button {
   width: 100%;
-  min-height: 46px;
-  border-radius: var(--radius-md);
-  font-size: 14px;
+  height: 50px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0d9488 0%, #0b7285 50%, #0369a1 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 14.5px;
   font-weight: 650;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  box-shadow: 0 4px 16px var(--brand-teal-glow);
+  gap: 10px;
   cursor: pointer;
+  box-shadow:
+    0 12px 28px -6px rgba(13, 148, 136, 0.42),
+    0 1px 2px rgba(255, 255, 255, 0.4) inset;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  margin-top: 4px;
 }
 
-.signin-continue svg {
-  width: 16px;
-  height: 16px;
+.spatial-liquid-button::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    60deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+  transform: rotate(30deg) translateY(-100%);
+  transition: transform 0.6s ease;
 }
 
-.signin-btn-arrow {
-  font-size: 16px;
-  transition: transform 0.18s ease;
+.spatial-liquid-button:hover::after {
+  transform: rotate(30deg) translateY(100%);
 }
 
-.signin-continue:hover .signin-btn-arrow {
+.spatial-liquid-button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 36px -6px rgba(13, 148, 136, 0.55),
+    0 1px 2px rgba(255, 255, 255, 0.5) inset;
+}
+
+.spatial-liquid-button svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.2s ease;
+}
+
+.spatial-liquid-button:hover svg {
   transform: translateX(3px);
 }
 
-/* Security Badges */
-.signin-security-badges {
+/* Security Capsule Footer */
+.spatial-security-capsule {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 11px;
-  color: var(--text-muted);
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-
-.sec-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.sec-icon {
-  width: 13px;
-  height: 13px;
-  color: var(--success);
-}
-
-.sec-dot {
-  color: var(--border-strong);
-}
-
-.signin-footer {
-  margin-top: 24px;
-  color: var(--text-muted);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
   font-size: 11.5px;
+  color: var(--text-muted);
   text-align: center;
 }
 
-.signin-footer span {
-  margin: 0 6px;
+[data-theme="dark"] .spatial-security-capsule {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.spatial-security-capsule svg {
+  width: 14px;
+  height: 14px;
+  color: #10b981;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================

@@ -8,6 +8,7 @@ import { z } from "zod";
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   ArrowUpRight,
   Bell,
   CalendarClock,
@@ -18,6 +19,7 @@ import {
   Eye,
   EyeOff,
   HeartPulse,
+  Layers,
   ListOrdered,
   Lock,
   LogOut,
@@ -29,10 +31,12 @@ import {
   PanelLeftOpen,
   Plus,
   Printer,
+  Radio,
   ReceiptText,
   Rows,
   Search,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
   Sun,
   UserRound,
@@ -126,46 +130,56 @@ const initialWeeklyAvailability = {
 
 function SignInScreen({
   onEnter,
-  portalTag = "ENTERPRISE ADMIN CONSOLE",
+  portalName = "MediPath",
+  portalSubtitle = "CLINICAL OS & ERP",
+  currentTheme = "light",
+  onToggleTheme,
 }: {
   onEnter: (role: WorkspaceRole) => void;
-  portalTag?: string;
+  portalName?: string;
+  portalSubtitle?: string;
+  currentTheme?: "light" | "dark";
+  onToggleTheme?: () => void;
 }) {
   const [role, setRole] = useState<WorkspaceRole>("admin");
   const [email, setEmail] = useState("admin@medipath.health");
   const [password, setPassword] = useState("••••••••••••");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const rolePresets: Record<
+  const roleProfiles: Record<
     WorkspaceRole,
-    { title: string; email: string; initials: string; roleLabel: string }
+    { title: string; email: string; initials: string; roleLabel: string; desc: string; avatarClass: string }
   > = {
     admin: {
       title: "Clinic Administrator",
       email: "admin@medipath.health",
       initials: "AD",
       roleLabel: "Administrator",
+      desc: "Full clinical governance, staff schedules & ERP",
+      avatarClass: "avatar-admin",
     },
     doctor: {
       title: "Attending Physician",
       email: "dr.chen@medipath.health",
       initials: "DR",
-      roleLabel: "Doctor",
+      roleLabel: "Physician",
+      desc: "Live queue, diagnostic records, visits & notes",
+      avatarClass: "avatar-doctor",
     },
     "front-desk": {
       title: "Front Desk & Triage",
       email: "reception@medipath.health",
       initials: "FD",
       roleLabel: "Front Desk",
+      desc: "Patient inflow, queue triage & cash/card desk",
+      avatarClass: "avatar-front-desk",
     },
   };
 
   const handleSelectRole = (selectedRole: WorkspaceRole) => {
     setRole(selectedRole);
-    setEmail(rolePresets[selectedRole].email);
-    setPassword("••••••••••••");
+    setEmail(roleProfiles[selectedRole].email);
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -173,155 +187,163 @@ function SignInScreen({
     setIsSubmitting(true);
     setTimeout(() => {
       onEnter(role);
-    }, 280);
+    }, 240);
   };
 
   return (
-    <main className="signin-screen">
-      <section className="signin-card" aria-labelledby="signin-title">
-        {/* Brand Showcase with MediPath Emblem & Official Wordmark */}
-        <div className="signin-brand-showcase">
-          <div className="signin-logo-emblem">
-            <img src="/medipath-logo.png" alt="MediPath Emblem" className="signin-emblem-img" />
-          </div>
-          <div className="signin-wordmark-wrap">
-            <img src="/medipath-wordmark.png" alt="MediPath" className="signin-wordmark-img" />
-            <span className="signin-portal-tag">{portalTag}</span>
-          </div>
+    <main className="spatial-auth-screen">
+      {/* Liquid Fluid Background & Spatial Depth Orbs */}
+      <div className="spatial-backdrop" aria-hidden="true">
+        <div className="spatial-grid-pattern" />
+        <div className="liquid-orb liquid-orb-teal" />
+        <div className="liquid-orb liquid-orb-cyan" />
+        <div className="liquid-orb liquid-orb-violet" />
+      </div>
+
+      {/* Floating Spatial Top Bar */}
+      <header className="spatial-top-bar">
+        <div className="spatial-node-badge">
+          <span className="node-pulse-dot" aria-hidden="true" />
+          <span>MediPath Node · 256-bit TLS Encrypted</span>
         </div>
 
-        <div className="signin-intro">
-          <h1 id="signin-title">Hospital Workstation Access</h1>
-          <p>Sign in with your authorized hospital credentials or select a verified workstation profile below.</p>
-        </div>
-
-        {/* Quick Role Selection Pills */}
-        <div className="signin-role-pills" role="tablist" aria-label="Select workstation role">
-          <span className="role-pills-label">Quick Profile:</span>
-          {(["admin", "doctor", "front-desk"] as WorkspaceRole[]).map((r) => {
-            const preset = rolePresets[r];
-            const isSelected = role === r;
-            return (
-              <button
-                type="button"
-                key={r}
-                role="tab"
-                aria-selected={isSelected}
-                className={`role-pill-btn ${isSelected ? "is-active" : ""}`}
-                onClick={() => handleSelectRole(r)}
-              >
-                <span className={`pill-dot role-dot-${r}`} />
-                <span>{preset.roleLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Credentials Form */}
-        <form className="signin-form" onSubmit={handleSubmit}>
-          <div className="signin-field">
-            <label htmlFor="signin-email">Clinical Identifier / Hospital Email</label>
-            <div className="signin-input-shell">
-              <Mail className="signin-field-icon" aria-hidden="true" />
-              <input
-                id="signin-email"
-                type="email"
-                required
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. dr.chen@medipath.health"
-                className="signin-input"
-              />
-            </div>
-          </div>
-
-          <div className="signin-field">
-            <div className="signin-field-header">
-              <label htmlFor="signin-password">Security Passcode</label>
-              <a
-                href="#help"
-                className="signin-help-link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  alert("Please contact MediPath Hospital IT Support Desk (Ext. 4400 or it-support@medipath.health) for credential recovery.");
-                }}
-              >
-                Forgot passcode?
-              </a>
-            </div>
-            <div className="signin-input-shell">
-              <Lock className="signin-field-icon" aria-hidden="true" />
-              <input
-                id="signin-password"
-                type={showPassword ? "text" : "password"}
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter passcode"
-                className="signin-input"
-              />
-              <button
-                type="button"
-                className="signin-pw-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide passcode" : "Show passcode"}
-              >
-                {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-              </button>
-            </div>
-          </div>
-
-          <div className="signin-options">
-            <label className="signin-checkbox-label">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="signin-checkbox"
-              />
-              <span>Trust this clinical workstation (8 hr shift)</span>
-            </label>
-          </div>
-
-          <Button
-            variant="primary"
-            type="submit"
-            className="signin-continue"
-            disabled={isSubmitting}
+        {onToggleTheme && (
+          <button
+            type="button"
+            className="spatial-theme-pill"
+            onClick={onToggleTheme}
+            aria-label={currentTheme === "light" ? "Switch to dark theme" : "Switch to light theme"}
           >
-            {isSubmitting ? (
-              <span>Authenticating...</span>
-            ) : (
-              <>
-                <ShieldCheck aria-hidden="true" />
-                <span>Access Clinical Workspace</span>
-                <span className="signin-btn-arrow" aria-hidden="true">→</span>
-              </>
-            )}
-          </Button>
-        </form>
+            {currentTheme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+            <span>{currentTheme === "light" ? "Dark mode" : "Light mode"}</span>
+          </button>
+        )}
+      </header>
 
-        <div className="signin-security-badges">
-          <div className="sec-badge">
-            <CheckCircle2 className="sec-icon" aria-hidden="true" />
-            <span>256-Bit TLS</span>
-          </div>
-          <span className="sec-dot" aria-hidden="true">•</span>
-          <div className="sec-badge">
-            <span>HIPAA Compliant</span>
-          </div>
-          <span className="sec-dot" aria-hidden="true">•</span>
-          <div className="sec-badge">
-            <span>Role-Based RBAC</span>
-          </div>
-        </div>
-      </section>
+      {/* Central Spatial Liquid Glass Stage */}
+      <div className="spatial-glass-stage">
+        <section className="spatial-liquid-card">
+          {/* Spatial Header & 3D Prism Emblem */}
+          <div className="spatial-card-header">
+            <div className="spatial-emblem-prism">
+              <img src="/medipath-logo.png" alt="MediPath Emblem" />
+            </div>
 
-      <footer className="signin-footer">
-        <p>MediPath Enterprise Clinical Information System <span>·</span> © 2026 MediPath Healthcare Inc.</p>
-      </footer>
+            <div className="spatial-wordmark-wrap">
+              <img src="/medipath-wordmark.png" alt="MediPath" />
+              <span className="spatial-os-tag">
+                <Sparkles style={{ width: 11, height: 11 }} aria-hidden="true" />
+                {portalSubtitle}
+              </span>
+            </div>
+
+            <h1 className="spatial-card-title">Spatial Workstation Access</h1>
+            <p className="spatial-card-subtitle">
+              Select your clinical role profile to enter the {portalName} workspace.
+            </p>
+          </div>
+
+          {/* Spatial Role Selector (Liquid Frosted Glass Tiles) */}
+          <div className="spatial-role-group">
+            <div className="spatial-role-label-row">
+              <span className="spatial-role-label">Assigned Workstation Role</span>
+              <span className="spatial-role-hint">1-click Fast Profile</span>
+            </div>
+
+            <div className="spatial-role-tiles" role="radiogroup" aria-label="Workstation Role Selection">
+              {(["admin", "doctor", "front-desk"] as WorkspaceRole[]).map((r) => {
+                const profile = roleProfiles[r];
+                const isSelected = role === r;
+                return (
+                  <button
+                    type="button"
+                    key={r}
+                    role="radio"
+                    aria-checked={isSelected}
+                    className={`spatial-role-tile ${isSelected ? "is-active" : ""}`}
+                    onClick={() => handleSelectRole(r)}
+                  >
+                    <div className={`spatial-tile-avatar ${profile.avatarClass}`}>
+                      {profile.initials}
+                    </div>
+                    <div className="spatial-tile-content">
+                      <strong className="spatial-tile-title">{profile.title}</strong>
+                      <span className="spatial-tile-desc">{profile.desc}</span>
+                    </div>
+                    <div className="spatial-tile-check" aria-hidden="true">
+                      {isSelected && <Check aria-hidden="true" />}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Credentials Form */}
+          <form className="spatial-form" onSubmit={handleSubmit}>
+            <div className="spatial-field">
+              <label htmlFor="login-email" className="spatial-field-label">
+                Workstation Email
+              </label>
+              <div className="spatial-input-wrapper">
+                <Mail className="spatial-input-icon" aria-hidden="true" />
+                <input
+                  id="login-email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@medipath.health"
+                  className="spatial-glass-input"
+                />
+              </div>
+            </div>
+
+            <div className="spatial-field">
+              <label htmlFor="login-password" className="spatial-field-label">
+                Security Passkey
+              </label>
+              <div className="spatial-input-wrapper">
+                <Lock className="spatial-input-icon" aria-hidden="true" />
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="spatial-glass-input spatial-pw-input"
+                />
+                <button
+                  type="button"
+                  className="spatial-pw-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="spatial-liquid-button"
+              disabled={isSubmitting}
+            >
+              <span>{isSubmitting ? "Authenticating Session..." : `Enter ${portalName} Workspace`}</span>
+              <ArrowRight aria-hidden="true" />
+            </button>
+          </form>
+
+          {/* Floating Security Capsule Footer */}
+          <div className="spatial-security-capsule">
+            <ShieldCheck aria-hidden="true" />
+            <span>Zero-Trust Role Control · HIPAA Compliant · Live Node Sync</span>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
@@ -2088,7 +2110,17 @@ function App() {
 
   if (!signedIn) {
     return <div className="portal-root" data-theme={theme} style={{ colorScheme: theme }}>
-      <SignInScreen onEnter={(nextRole) => { setRole(nextRole); setSignedIn(true); setView("overview"); }} />
+      <SignInScreen
+        onEnter={(nextRole) => {
+          setRole(nextRole);
+          setSignedIn(true);
+          setView("overview");
+        }}
+        portalName="MediPath Admin"
+        portalSubtitle="CENTRAL ADMIN & GOVERNANCE"
+        currentTheme={theme}
+        onToggleTheme={() => setTheme((current) => (current === "light" ? "dark" : "light"))}
+      />
     </div>;
   }
 
