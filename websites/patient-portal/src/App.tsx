@@ -15,9 +15,13 @@ import {
   Check,
   CheckCircle2,
   Clock3,
+  Eye,
+  EyeOff,
   HeartPulse,
   ListOrdered,
+  Lock,
   LogOut,
+  Mail,
   Menu,
   MessageSquareText,
   Moon,
@@ -28,6 +32,7 @@ import {
   ReceiptText,
   Rows,
   Search,
+  ShieldCheck,
   Stethoscope,
   Sun,
   UserRound,
@@ -119,47 +124,204 @@ const initialWeeklyAvailability = {
   Sunday: { enabled: false, start: "09:00", end: "13:00" },
 };
 
-function SignInScreen({ onEnter }: { onEnter: (role: WorkspaceRole) => void }) {
+function SignInScreen({
+  onEnter,
+  portalTag = "PATIENT CARE ACCESS",
+}: {
+  onEnter: (role: WorkspaceRole) => void;
+  portalTag?: string;
+}) {
   const [role, setRole] = useState<WorkspaceRole>("front-desk");
-  const roleOptions: Array<{ id: WorkspaceRole; title: string; description: string; initials: string }> = [
-    { id: "admin", title: "Clinic Administrator", description: "Manage team, schedules and clinic operations", initials: "AD" },
-    { id: "doctor", title: "Attending Physician", description: "Consultation schedule, visits and clinical notes", initials: "DR" },
-    { id: "front-desk", title: "Front Desk & Reception", description: "Patient triage, check-ins, and payments", initials: "FD" },
-  ];
+  const [email, setEmail] = useState("reception@medipath.health");
+  const [password, setPassword] = useState("••••••••••••");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const rolePresets: Record<
+    WorkspaceRole,
+    { title: string; email: string; initials: string; roleLabel: string }
+  > = {
+    admin: {
+      title: "Clinic Administrator",
+      email: "admin@medipath.health",
+      initials: "AD",
+      roleLabel: "Administrator",
+    },
+    doctor: {
+      title: "Attending Physician",
+      email: "dr.chen@medipath.health",
+      initials: "DR",
+      roleLabel: "Doctor",
+    },
+    "front-desk": {
+      title: "Front Desk & Triage",
+      email: "reception@medipath.health",
+      initials: "FD",
+      roleLabel: "Front Desk",
+    },
+  };
+
+  const handleSelectRole = (selectedRole: WorkspaceRole) => {
+    setRole(selectedRole);
+    setEmail(rolePresets[selectedRole].email);
+    setPassword("••••••••••••");
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setTimeout(() => {
+      onEnter(role);
+    }, 280);
+  };
 
   return (
     <main className="signin-screen">
-      <a className="brand signin-brand" href="#signin" aria-label="MediPath home">
-        <span className="brand-mark" aria-hidden="true"><img src="/medipath-logo.png" alt="" /></span>
-        <span className="brand-wordmark"><img src="/medipath-wordmark.png" alt="" /><span>MediPath Patient</span></span>
-      </a>
       <section className="signin-card" aria-labelledby="signin-title">
-        <div className="signin-intro">
-          <span className="signin-symbol"><HeartPulse aria-hidden="true" /></span>
-          <p className="eyebrow">MEDIPATH PATIENT ACCESS</p>
-          <h1 id="signin-title">Care coordination, made clearer.</h1>
-          <p>Select your assigned clinical workspace role to access patient records and hospital operations.</p>
+        {/* Brand Showcase with MediPath Emblem & Official Wordmark */}
+        <div className="signin-brand-showcase">
+          <div className="signin-logo-emblem">
+            <img src="/medipath-logo.png" alt="MediPath Emblem" className="signin-emblem-img" />
+          </div>
+          <div className="signin-wordmark-wrap">
+            <img src="/medipath-wordmark.png" alt="MediPath" className="signin-wordmark-img" />
+            <span className="signin-portal-tag">{portalTag}</span>
+          </div>
         </div>
-        <fieldset className="role-picker">
-          <legend>Workspace Selection</legend>
-          {roleOptions.map((option) => (
-            <button
-              type="button"
-              key={option.id}
-              className={`role-card${role === option.id ? " is-selected" : ""}`}
-              aria-pressed={role === option.id}
-              onClick={() => setRole(option.id)}
-            >
-              <span className={`role-avatar role-${option.id}`}>{option.initials}</span>
-              <span className="role-card-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
-              <span className="role-radio" aria-hidden="true">{role === option.id && <Check />}</span>
-            </button>
-          ))}
-        </fieldset>
-        <Button variant="primary" className="signin-continue" onClick={() => onEnter(role)}>Access Workspace <span aria-hidden="true">→</span></Button>
-        <p className="signin-note"><CheckCircle2 aria-hidden="true" /> Secure Role-Based Access Control Active</p>
+
+        <div className="signin-intro">
+          <h1 id="signin-title">Hospital Workstation Access</h1>
+          <p>Sign in with your authorized hospital credentials or select a verified workstation profile below.</p>
+        </div>
+
+        {/* Quick Role Selection Pills */}
+        <div className="signin-role-pills" role="tablist" aria-label="Select workstation role">
+          <span className="role-pills-label">Quick Profile:</span>
+          {(["admin", "doctor", "front-desk"] as WorkspaceRole[]).map((r) => {
+            const preset = rolePresets[r];
+            const isSelected = role === r;
+            return (
+              <button
+                type="button"
+                key={r}
+                role="tab"
+                aria-selected={isSelected}
+                className={`role-pill-btn ${isSelected ? "is-active" : ""}`}
+                onClick={() => handleSelectRole(r)}
+              >
+                <span className={`pill-dot role-dot-${r}`} />
+                <span>{preset.roleLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Credentials Form */}
+        <form className="signin-form" onSubmit={handleSubmit}>
+          <div className="signin-field">
+            <label htmlFor="signin-email">Clinical Identifier / Hospital Email</label>
+            <div className="signin-input-shell">
+              <Mail className="signin-field-icon" aria-hidden="true" />
+              <input
+                id="signin-email"
+                type="email"
+                required
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="e.g. dr.chen@medipath.health"
+                className="signin-input"
+              />
+            </div>
+          </div>
+
+          <div className="signin-field">
+            <div className="signin-field-header">
+              <label htmlFor="signin-password">Security Passcode</label>
+              <a
+                href="#help"
+                className="signin-help-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  alert("Please contact MediPath Hospital IT Support Desk (Ext. 4400 or it-support@medipath.health) for credential recovery.");
+                }}
+              >
+                Forgot passcode?
+              </a>
+            </div>
+            <div className="signin-input-shell">
+              <Lock className="signin-field-icon" aria-hidden="true" />
+              <input
+                id="signin-password"
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter passcode"
+                className="signin-input"
+              />
+              <button
+                type="button"
+                className="signin-pw-toggle"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide passcode" : "Show passcode"}
+              >
+                {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="signin-options">
+            <label className="signin-checkbox-label">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="signin-checkbox"
+              />
+              <span>Trust this clinical workstation (8 hr shift)</span>
+            </label>
+          </div>
+
+          <Button
+            variant="primary"
+            type="submit"
+            className="signin-continue"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <span>Authenticating...</span>
+            ) : (
+              <>
+                <ShieldCheck aria-hidden="true" />
+                <span>Access Clinical Workspace</span>
+                <span className="signin-btn-arrow" aria-hidden="true">→</span>
+              </>
+            )}
+          </Button>
+        </form>
+
+        <div className="signin-security-badges">
+          <div className="sec-badge">
+            <CheckCircle2 className="sec-icon" aria-hidden="true" />
+            <span>256-Bit TLS</span>
+          </div>
+          <span className="sec-dot" aria-hidden="true">•</span>
+          <div className="sec-badge">
+            <span>HIPAA Compliant</span>
+          </div>
+          <span className="sec-dot" aria-hidden="true">•</span>
+          <div className="sec-badge">
+            <span>Role-Based RBAC</span>
+          </div>
+        </div>
       </section>
-      <p className="signin-footer">MediPath Enterprise Clinical Information System <span>·</span> © 2026 MediPath</p>
+
+      <footer className="signin-footer">
+        <p>MediPath Enterprise Clinical Information System <span>·</span> © 2026 MediPath Healthcare Inc.</p>
+      </footer>
     </main>
   );
 }
@@ -1960,7 +2122,7 @@ function App() {
               <span className="brand-mark" aria-hidden="true"><img src="/medipath-logo.png" alt="" /></span>
               <span className="brand-wordmark">
                 <img src="/medipath-wordmark.png" alt="" />
-                <span>HEALTHCARE ERP</span>
+                <span>PATIENT ACCESS</span>
               </span>
             </a>
             {!sidebarCollapsed && (
