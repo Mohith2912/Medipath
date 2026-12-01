@@ -19,7 +19,6 @@ import {
   Eye,
   EyeOff,
   HeartPulse,
-  Layers,
   ListOrdered,
   Lock,
   LogOut,
@@ -31,7 +30,6 @@ import {
   PanelLeftOpen,
   Plus,
   Printer,
-  Radio,
   ReceiptText,
   Rows,
   Search,
@@ -65,7 +63,6 @@ import type {
   PatientRecord,
   PaymentRecord,
   QueueItem,
-  ScheduleRow,
   StatusKind,
   ViewId,
 } from "./data";
@@ -465,7 +462,7 @@ function Panel({
 }
 
 function DemoNotice({ children }: { children: ReactNode }) {
-  return null;
+  return <div className="demo-notice">{children}</div>;
 }
 
 function HeartbeatLoader({ label }: { label: string }) {
@@ -949,8 +946,8 @@ function App() {
   const [availability, setAvailability] = useState<AvailabilityItem[]>(initialAvailability);
   const [queue, setQueue] = useState<QueueItem[]>(initialQueue);
   const [patients, setPatients] = useState<PatientRecord[]>(patientRows);
-  const [diagnostics, setDiagnostics] = useState<DiagnosticRecord[]>(diagnosticRows);
-  const [followups, setFollowups] = useState<FollowupItem[]>(initialFollowups);
+  const [diagnostics] = useState<DiagnosticRecord[]>(diagnosticRows);
+  const [followups] = useState<FollowupItem[]>(initialFollowups);
   const [reviewed, setReviewed] = useState<Set<string>>(() => new Set());
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");

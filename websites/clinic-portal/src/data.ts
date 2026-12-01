@@ -42,6 +42,7 @@ export type StatusKind =
   | "current"
   | "stale"
   | "unknown"
+  | "available"
   | "unavailable"
   | "not-offered"
   | "review"
@@ -65,8 +66,6 @@ export function getLocalDateValue(date = new Date()): string {
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
-
-const today = getLocalDateValue();
 
 export interface AvailabilityItem {
   service: string;
