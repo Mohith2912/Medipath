@@ -2,6 +2,12 @@
 
 An interactive, fictional-data clinic coordination demo built with Next.js App Router, React, TypeScript, Tailwind CSS, Lucide, React Hook Form, and Zod.
 
+## Live portals
+
+- [Clinic portal](https://medipath-clinic-portal.vercel.app)
+- [Admin portal](https://medipath-admin-portal.vercel.app)
+- [Patient portal](https://medipath-patient-portal.vercel.app)
+
 ## Run locally
 
 ```bash
