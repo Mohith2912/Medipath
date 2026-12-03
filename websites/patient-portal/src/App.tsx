@@ -129,17 +129,23 @@ function SignInScreen({
   onEnter,
   portalName = "MediPath",
   portalSubtitle = "CLINICAL OS & ERP",
+  availableRoles,
+  initialRole,
+  initialEmail,
   currentTheme = "light",
   onToggleTheme,
 }: {
   onEnter: (role: WorkspaceRole) => void;
   portalName?: string;
   portalSubtitle?: string;
+  availableRoles: WorkspaceRole[];
+  initialRole: WorkspaceRole;
+  initialEmail: string;
   currentTheme?: "light" | "dark";
   onToggleTheme?: () => void;
 }) {
-  const [role, setRole] = useState<WorkspaceRole>("admin");
-  const [email, setEmail] = useState("admin@medipath.health");
+  const [role, setRole] = useState<WorkspaceRole>(initialRole);
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("••••••••••••");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -241,14 +247,14 @@ function SignInScreen({
           </div>
 
           {/* Spatial Role Selector (Liquid Frosted Glass Tiles) */}
-          <div className="spatial-role-group">
+          {availableRoles.length > 0 && <div className="spatial-role-group">
             <div className="spatial-role-label-row">
               <span className="spatial-role-label">Assigned Workstation Role</span>
               <span className="spatial-role-hint">1-click Fast Profile</span>
             </div>
 
             <div className="spatial-role-tiles" role="radiogroup" aria-label="Workstation Role Selection">
-              {(["admin", "doctor", "front-desk"] as WorkspaceRole[]).map((r) => {
+              {availableRoles.map((r) => {
                 const profile = roleProfiles[r];
                 const isSelected = role === r;
                 return (
@@ -274,13 +280,13 @@ function SignInScreen({
                 );
               })}
             </div>
-          </div>
+          </div>}
 
           {/* Credentials Form */}
           <form className="spatial-form" onSubmit={handleSubmit}>
             <div className="spatial-field">
               <label htmlFor="login-email" className="spatial-field-label">
-                Workstation Email
+                {availableRoles.length > 0 ? "Workstation Email" : "Email address"}
               </label>
               <div className="spatial-input-wrapper">
                 <Mail className="spatial-input-icon" aria-hidden="true" />
@@ -299,7 +305,7 @@ function SignInScreen({
 
             <div className="spatial-field">
               <label htmlFor="login-password" className="spatial-field-label">
-                Security Passkey
+                {availableRoles.length > 0 ? "Security Passkey" : "Password"}
               </label>
               <div className="spatial-input-wrapper">
                 <Lock className="spatial-input-icon" aria-hidden="true" />
@@ -329,7 +335,7 @@ function SignInScreen({
               className="spatial-liquid-button"
               disabled={isSubmitting}
             >
-              <span>{isSubmitting ? "Authenticating Session..." : `Enter ${portalName} Workspace`}</span>
+              <span>{isSubmitting ? "Signing in..." : availableRoles.length > 0 ? `Enter ${portalName} Workspace` : `Sign in to ${portalName}`}</span>
               <ArrowRight aria-hidden="true" />
             </button>
           </form>
@@ -2115,6 +2121,9 @@ function App() {
         }}
         portalName="MediPath Care"
         portalSubtitle="PATIENT & FAMILY PORTAL"
+        availableRoles={[]}
+        initialRole="front-desk"
+        initialEmail=""
         currentTheme={theme}
         onToggleTheme={() => setTheme((current) => (current === "light" ? "dark" : "light"))}
       />
