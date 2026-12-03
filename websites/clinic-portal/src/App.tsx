@@ -234,9 +234,9 @@ function SignInScreen({
               </span>
             </div>
 
-            <h1 className="spatial-card-title">Spatial Workstation Access</h1>
+            <h1 className="spatial-card-title">{portalName} Sign In</h1>
             <p className="spatial-card-subtitle">
-              Select your clinical role profile to enter the {portalName} workspace.
+              Use your {portalName} account to continue.
             </p>
           </div>
 
@@ -340,19 +340,6 @@ function SignInScreen({
             <span>Zero-Trust Role Control · HIPAA Compliant · Live Node Sync</span>
           </div>
 
-          <nav className="spatial-portal-switcher" aria-label="Other MediPath portals">
-            <p className="spatial-portal-switcher-label">Explore other MediPath portals</p>
-            <div className="spatial-portal-switcher-links">
-              <a href="https://medipath-admin-portal.vercel.app" target="_blank" rel="noopener noreferrer">
-                <span>Admin portal</span>
-                <ArrowUpRight aria-hidden="true" />
-              </a>
-              <a href="https://medipath-patient-portal.vercel.app" target="_blank" rel="noopener noreferrer">
-                <span>Patient portal</span>
-                <ArrowUpRight aria-hidden="true" />
-              </a>
-            </div>
-          </nav>
         </section>
       </div>
     </main>

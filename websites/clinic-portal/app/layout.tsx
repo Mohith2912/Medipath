@@ -4,13 +4,13 @@ import "../styles.css";
 const description = "Coordinate appointments, patient check-ins, doctor schedules, and clinic payments in one calm, role-based workspace. Explore MediPath's interactive demo.";
 
 export const metadata: Metadata = {
-  title: "MediPath",
+  title: "MediPath Clinic Portal",
   description,
   openGraph: {
-    title: "MediPath",
+    title: "MediPath Clinic Portal",
     description,
     type: "website",
-    siteName: "MediPath",
+    siteName: "MediPath Clinic",
   },
   icons: {
     icon: "/medipath-logo.png",

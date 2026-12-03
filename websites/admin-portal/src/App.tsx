@@ -234,9 +234,9 @@ function SignInScreen({
               </span>
             </div>
 
-            <h1 className="spatial-card-title">Spatial Workstation Access</h1>
+            <h1 className="spatial-card-title">{portalName} Sign In</h1>
             <p className="spatial-card-subtitle">
-              Select your clinical role profile to enter the {portalName} workspace.
+              Use your {portalName} account to continue.
             </p>
           </div>
 
