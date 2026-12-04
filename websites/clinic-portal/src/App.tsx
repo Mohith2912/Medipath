@@ -223,130 +223,186 @@ function SignInScreen({
         )}
       </header>
 
-      {/* Central Spatial Liquid Glass Stage */}
+      {/* Expanded sign-in experience */}
       <div className="spatial-glass-stage">
-        <section className="spatial-liquid-card">
-          {/* Spatial Header & 3D Prism Emblem */}
-          <div className="spatial-card-header">
-            <div className="spatial-emblem-prism">
-              <img src="/medipath-logo.png" alt="MediPath Emblem" />
+        <div className="spatial-auth-layout">
+          <aside className="spatial-welcome-panel" aria-labelledby="spatial-welcome-title">
+            <div className="spatial-brand-lockup">
+              <div className="spatial-emblem-prism">
+                <img src="/medipath-logo.png" alt="MediPath Emblem" />
+              </div>
+
+              <div className="spatial-wordmark-wrap">
+                <img src="/medipath-wordmark.png" alt="MediPath" />
+                <span className="spatial-os-tag">
+                  <Sparkles style={{ width: 11, height: 11 }} aria-hidden="true" />
+                  {portalSubtitle}
+                </span>
+              </div>
             </div>
 
-            <div className="spatial-wordmark-wrap">
-              <img src="/medipath-wordmark.png" alt="MediPath" />
-              <span className="spatial-os-tag">
-                <Sparkles style={{ width: 11, height: 11 }} aria-hidden="true" />
-                {portalSubtitle}
+            <div className="spatial-welcome-copy">
+              <span className="spatial-welcome-eyebrow">YOUR CLINIC, IN SYNC</span>
+              <h1 id="spatial-welcome-title">A clearer view of care starts here.</h1>
+              <p>
+                Bring the moving parts of your clinic into one calm, connected workspace,
+                designed around the people keeping each day running.
+              </p>
+            </div>
+
+            <div className="spatial-feature-list" aria-label="Workspace features">
+              <article className="spatial-feature-card">
+                <span className="spatial-feature-icon"><CalendarDays aria-hidden="true" /></span>
+                <span className="spatial-feature-copy">
+                  <strong>See the day at a glance</strong>
+                  <span>Appointments, schedules, and the live queue in one view.</span>
+                </span>
+                <ArrowUpRight className="spatial-feature-arrow" aria-hidden="true" />
+              </article>
+              <article className="spatial-feature-card">
+                <span className="spatial-feature-icon spatial-feature-icon-blue"><Stethoscope aria-hidden="true" /></span>
+                <span className="spatial-feature-copy">
+                  <strong>Keep every handoff clear</strong>
+                  <span>Coordinate patient visits with tools tailored to each role.</span>
+                </span>
+                <ArrowUpRight className="spatial-feature-arrow" aria-hidden="true" />
+              </article>
+              <article className="spatial-feature-card">
+                <span className="spatial-feature-icon spatial-feature-icon-violet"><Activity aria-hidden="true" /></span>
+                <span className="spatial-feature-copy">
+                  <strong>Stay focused on your shift</strong>
+                  <span>A focused workspace for clinicians and front-desk teams.</span>
+                </span>
+                <ArrowUpRight className="spatial-feature-arrow" aria-hidden="true" />
+              </article>
+            </div>
+
+            <div className="spatial-workspace-note">
+              <span className="spatial-workspace-note-icon"><ShieldCheck aria-hidden="true" /></span>
+              <span>
+                <strong>One workspace, role-specific views</strong>
+                <small>Sign in to continue to your clinic workspace.</small>
               </span>
+              <span className="spatial-workspace-status"><span />TEAM</span>
+            </div>
+          </aside>
+
+          <section className="spatial-liquid-card" aria-label={`${portalName} sign in`}>
+            <div className="spatial-card-header">
+              <span className="spatial-login-kicker">
+                <Lock aria-hidden="true" />
+                WORKSPACE ACCESS
+              </span>
+              <h2 className="spatial-card-title">Welcome back</h2>
+              <p className="spatial-card-subtitle">
+                Sign in to continue to your {portalName} workspace.
+              </p>
             </div>
 
-            <h1 className="spatial-card-title">{portalName} Sign In</h1>
-            <p className="spatial-card-subtitle">
-              Use your {portalName} account to continue.
-            </p>
-          </div>
+            {/* Spatial Role Selector (Liquid Frosted Glass Tiles) */}
+            {availableRoles.length > 0 && <div className="spatial-role-group">
+              <div className="spatial-role-label-row">
+                <span className="spatial-role-label">Assigned Workstation Role</span>
+                <span className="spatial-role-hint">1-click Fast Profile</span>
+              </div>
 
-          {/* Spatial Role Selector (Liquid Frosted Glass Tiles) */}
-          {availableRoles.length > 0 && <div className="spatial-role-group">
-            <div className="spatial-role-label-row">
-              <span className="spatial-role-label">Assigned Workstation Role</span>
-              <span className="spatial-role-hint">1-click Fast Profile</span>
-            </div>
+              <div className="spatial-role-tiles" role="radiogroup" aria-label="Workstation Role Selection">
+                {availableRoles.map((r) => {
+                  const profile = roleProfiles[r];
+                  const isSelected = role === r;
+                  return (
+                    <button
+                      type="button"
+                      key={r}
+                      role="radio"
+                      aria-checked={isSelected}
+                      className={`spatial-role-tile ${isSelected ? "is-active" : ""}`}
+                      onClick={() => handleSelectRole(r)}
+                    >
+                      <div className={`spatial-tile-avatar ${profile.avatarClass}`}>
+                        {profile.initials}
+                      </div>
+                      <div className="spatial-tile-content">
+                        <strong className="spatial-tile-title">{profile.title}</strong>
+                        <span className="spatial-tile-desc">{profile.desc}</span>
+                      </div>
+                      <div className="spatial-tile-check" aria-hidden="true">
+                        {isSelected && <Check aria-hidden="true" />}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>}
 
-            <div className="spatial-role-tiles" role="radiogroup" aria-label="Workstation Role Selection">
-              {availableRoles.map((r) => {
-                const profile = roleProfiles[r];
-                const isSelected = role === r;
-                return (
+            {/* Credentials Form */}
+            <form className="spatial-form" onSubmit={handleSubmit}>
+              <div className="spatial-field">
+                <label htmlFor="login-email" className="spatial-field-label">
+                  {availableRoles.length > 0 ? "Workstation Email" : "Email address"}
+                </label>
+                <div className="spatial-input-wrapper">
+                  <Mail className="spatial-input-icon" aria-hidden="true" />
+                  <input
+                    id="login-email"
+                    type="email"
+                    required
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@medipath.health"
+                    className="spatial-glass-input"
+                  />
+                </div>
+              </div>
+
+              <div className="spatial-field">
+                <label htmlFor="login-password" className="spatial-field-label">
+                  {availableRoles.length > 0 ? "Security Passkey" : "Password"}
+                </label>
+                <div className="spatial-input-wrapper">
+                  <Lock className="spatial-input-icon" aria-hidden="true" />
+                  <input
+                    id="login-password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="spatial-glass-input spatial-pw-input"
+                  />
                   <button
                     type="button"
-                    key={r}
-                    role="radio"
-                    aria-checked={isSelected}
-                    className={`spatial-role-tile ${isSelected ? "is-active" : ""}`}
-                    onClick={() => handleSelectRole(r)}
+                    className="spatial-pw-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    <div className={`spatial-tile-avatar ${profile.avatarClass}`}>
-                      {profile.initials}
-                    </div>
-                    <div className="spatial-tile-content">
-                      <strong className="spatial-tile-title">{profile.title}</strong>
-                      <span className="spatial-tile-desc">{profile.desc}</span>
-                    </div>
-                    <div className="spatial-tile-check" aria-hidden="true">
-                      {isSelected && <Check aria-hidden="true" />}
-                    </div>
+                    {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
                   </button>
-                );
-              })}
-            </div>
-          </div>}
-
-          {/* Credentials Form */}
-          <form className="spatial-form" onSubmit={handleSubmit}>
-            <div className="spatial-field">
-              <label htmlFor="login-email" className="spatial-field-label">
-                {availableRoles.length > 0 ? "Workstation Email" : "Email address"}
-              </label>
-              <div className="spatial-input-wrapper">
-                <Mail className="spatial-input-icon" aria-hidden="true" />
-                <input
-                  id="login-email"
-                  type="email"
-                  required
-                  autoComplete="username"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@medipath.health"
-                  className="spatial-glass-input"
-                />
+                </div>
               </div>
+
+              <button
+                type="submit"
+                className="spatial-liquid-button"
+                disabled={isSubmitting}
+              >
+                <span>{isSubmitting ? "Signing in..." : availableRoles.length > 0 ? `Enter ${portalName} Workspace` : `Sign in to ${portalName}`}</span>
+                <ArrowRight aria-hidden="true" />
+              </button>
+            </form>
+
+            <div className="spatial-security-capsule">
+              <ShieldCheck aria-hidden="true" />
+              <span>Role-specific access · Clinic workspace · Live node status</span>
             </div>
 
-            <div className="spatial-field">
-              <label htmlFor="login-password" className="spatial-field-label">
-                {availableRoles.length > 0 ? "Security Passkey" : "Password"}
-              </label>
-              <div className="spatial-input-wrapper">
-                <Lock className="spatial-input-icon" aria-hidden="true" />
-                <input
-                  id="login-password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="spatial-glass-input spatial-pw-input"
-                />
-                <button
-                  type="button"
-                  className="spatial-pw-toggle"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="spatial-liquid-button"
-              disabled={isSubmitting}
-            >
-              <span>{isSubmitting ? "Signing in..." : availableRoles.length > 0 ? `Enter ${portalName} Workspace` : `Sign in to ${portalName}`}</span>
-              <ArrowRight aria-hidden="true" />
-            </button>
-          </form>
-
-          {/* Floating Security Capsule Footer */}
-          <div className="spatial-security-capsule">
-            <ShieldCheck aria-hidden="true" />
-            <span>Zero-Trust Role Control · HIPAA Compliant · Live Node Sync</span>
-          </div>
-
-        </section>
+            <p className="spatial-login-help">
+              Having trouble signing in? <span>Contact your clinic administrator.</span>
+            </p>
+          </section>
+        </div>
       </div>
     </main>
   );

@@ -3020,7 +3020,7 @@ h1 {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 84px 24px 44px;
+  padding: 104px 32px 56px;
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--canvas);
@@ -3220,8 +3220,271 @@ h1 {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 520px;
+  max-width: 1240px;
   margin: 0 auto;
+}
+
+.spatial-auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(420px, 0.92fr);
+  align-items: center;
+  gap: clamp(36px, 5vw, 76px);
+}
+
+.spatial-welcome-panel {
+  width: 100%;
+  max-width: 570px;
+  justify-self: center;
+}
+
+.spatial-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.spatial-brand-lockup .spatial-emblem-prism {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.spatial-brand-lockup .spatial-emblem-prism img {
+  width: 40px;
+  height: 40px;
+}
+
+.spatial-brand-lockup .spatial-wordmark-wrap {
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+}
+
+.spatial-brand-lockup .spatial-wordmark-wrap img {
+  height: 25px;
+}
+
+.spatial-brand-lockup .spatial-os-tag {
+  font-size: 9px;
+  padding: 3px 8px;
+  letter-spacing: 0.9px;
+}
+
+.spatial-welcome-copy {
+  margin-bottom: 28px;
+}
+
+.spatial-welcome-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--brand-teal);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 1.8px;
+}
+
+.spatial-welcome-eyebrow::before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  background: currentColor;
+}
+
+.spatial-welcome-copy h1 {
+  max-width: 600px;
+  margin: 0 0 16px;
+  color: var(--text-primary);
+  font-size: clamp(38px, 4.5vw, 60px);
+  font-weight: 720;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+.spatial-welcome-copy p {
+  max-width: 510px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.spatial-feature-list {
+  display: grid;
+  gap: 10px;
+}
+
+.spatial-feature-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 13px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.82);
+}
+
+[data-theme="dark"] .spatial-feature-card {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(16, 23, 48, 0.5);
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+}
+
+.spatial-feature-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid rgba(13, 148, 136, 0.16);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(204, 251, 241, 0.9), rgba(153, 246, 228, 0.65));
+  color: #0f766e;
+}
+
+.spatial-feature-icon-blue {
+  border-color: rgba(37, 99, 235, 0.14);
+  background: linear-gradient(145deg, rgba(219, 234, 254, 0.95), rgba(186, 230, 253, 0.72));
+  color: #0369a1;
+}
+
+.spatial-feature-icon-violet {
+  border-color: rgba(126, 34, 206, 0.14);
+  background: linear-gradient(145deg, rgba(243, 232, 255, 0.95), rgba(233, 213, 255, 0.72));
+  color: #7e22ce;
+}
+
+[data-theme="dark"] .spatial-feature-icon {
+  border-color: rgba(45, 212, 191, 0.2);
+  background: rgba(15, 118, 110, 0.22);
+  color: #5eead4;
+}
+
+[data-theme="dark"] .spatial-feature-icon-blue {
+  border-color: rgba(56, 189, 248, 0.2);
+  background: rgba(3, 105, 161, 0.22);
+  color: #7dd3fc;
+}
+
+[data-theme="dark"] .spatial-feature-icon-violet {
+  border-color: rgba(192, 132, 252, 0.2);
+  background: rgba(126, 34, 206, 0.2);
+  color: #d8b4fe;
+}
+
+.spatial-feature-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.spatial-feature-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.spatial-feature-copy strong {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 680;
+}
+
+.spatial-feature-copy > span {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.spatial-feature-arrow {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+.spatial-workspace-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 13px 15px;
+  border: 1px solid rgba(15, 118, 110, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.34);
+}
+
+[data-theme="dark"] .spatial-workspace-note {
+  border-color: rgba(45, 212, 191, 0.14);
+  background: rgba(16, 23, 48, 0.36);
+}
+
+.spatial-workspace-note-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+}
+
+[data-theme="dark"] .spatial-workspace-note-icon {
+  background: rgba(52, 211, 153, 0.12);
+  color: #6ee7b7;
+}
+
+.spatial-workspace-note-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.spatial-workspace-note > span:nth-child(2) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spatial-workspace-note strong {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.spatial-workspace-note small {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.spatial-workspace-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+}
+
+.spatial-workspace-status > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
 }
 
 .spatial-liquid-card {
@@ -3277,9 +3540,25 @@ h1 {
 .spatial-card-header {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.spatial-login-kicker {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  margin-bottom: 26px;
+  gap: 7px;
+  margin-bottom: 15px;
+  color: var(--brand-teal);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.2px;
+}
+
+.spatial-login-kicker svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* 3D Spatial Emblem Prism */
@@ -3361,17 +3640,29 @@ h1 {
 }
 
 .spatial-card-title {
-  font-size: 20px;
+  font-size: 27px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   color: var(--text-primary);
-  margin: 0 0 4px;
+  margin: 0 0 6px;
 }
 
 .spatial-card-subtitle {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--text-secondary);
   margin: 0;
+}
+
+.spatial-login-help {
+  margin: 15px 0 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.spatial-login-help span {
+  color: var(--brand-teal);
+  font-weight: 650;
 }
 
 /* ==========================================================================
@@ -3751,6 +4042,89 @@ h1 {
   height: 14px;
   color: #10b981;
   flex-shrink: 0;
+}
+
+@media (max-width: 1000px) {
+  .spatial-auth-screen {
+    justify-content: flex-start;
+  }
+
+  .spatial-auth-layout {
+    max-width: 640px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .spatial-welcome-panel {
+    max-width: none;
+  }
+
+  .spatial-brand-lockup {
+    margin-bottom: 24px;
+  }
+}
+
+@media (max-width: 580px) {
+  .spatial-auth-screen {
+    padding: 88px 16px 30px;
+  }
+
+  .spatial-auth-layout {
+    gap: 22px;
+  }
+
+  .spatial-brand-lockup {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .spatial-brand-lockup .spatial-emblem-prism {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+  }
+
+  .spatial-brand-lockup .spatial-emblem-prism img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .spatial-welcome-copy {
+    margin-bottom: 20px;
+  }
+
+  .spatial-welcome-copy h1 {
+    font-size: clamp(35px, 11vw, 46px);
+  }
+
+  .spatial-welcome-copy p {
+    font-size: 13.5px;
+  }
+
+  .spatial-feature-card {
+    min-height: 70px;
+    gap: 11px;
+    padding: 11px 12px;
+  }
+
+  .spatial-feature-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .spatial-feature-copy > span {
+    font-size: 11px;
+  }
+
+  .spatial-workspace-note {
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .spatial-workspace-status {
+    font-size: 8px;
+  }
 }
 
 /* ==========================================================================
