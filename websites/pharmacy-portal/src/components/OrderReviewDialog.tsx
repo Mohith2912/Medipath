@@ -3,25 +3,32 @@
 import { useState } from "react";
 import { AlertTriangle, Check, ChevronRight, LockKeyhole, X } from "lucide-react";
 import type { FormEvent } from "react";
-import type { PharmacyOrder } from "../domain/types";
+import type { MedicineProduct, PharmacyOrder } from "../domain/types";
+import { getAvailableQuantity, getOrderAvailability } from "../domain/inventory";
 import { formatMoney } from "../domain/order-workflow";
 import { StatusBadge } from "./ui";
 
 export function OrderReviewDialog({
   order,
+  products,
   onClose,
   onCreateQuote,
   onRequestClarification,
 }: {
   order: PharmacyOrder;
+  products: MedicineProduct[];
   onClose: () => void;
   onCreateQuote: (orderId: string, unitPricesMinor: Record<string, number>) => void;
   onRequestClarification: (orderId: string) => void;
 }) {
   const [unitPrices, setUnitPrices] = useState<Record<string, string>>(() =>
-    Object.fromEntries(order.lines.map((line) => [line.id, (line.suggestedUnitPriceMinor / 100).toFixed(2)])),
+    Object.fromEntries(order.lines.map((line) => {
+      const product = products.find((candidate) => candidate.id === line.catalogProductId);
+      return [line.id, ((product?.unitPriceMinor ?? 0) / 100).toFixed(2)];
+    })),
   );
-  const stockShortage = order.lines.some((line) => line.availableQuantity < line.quantity);
+  const stockCheck = getOrderAvailability(order, products);
+  const stockShortage = !stockCheck.available;
 
   function submitQuote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,14 +57,18 @@ export function OrderReviewDialog({
           {order.status === "review-needed" ? (
             <form onSubmit={submitQuote}>
               <div className="quote-lines">
-                {order.lines.map((line) => (
-                  <div className="quote-line" key={line.id}>
-                    <div className="quote-line-description"><strong>{line.label}</strong><span>{line.quantity} {line.unit} requested · {line.availableQuantity} synthetic units shown available</span></div>
-                    <label className="price-input"><span>Unit price</span><div><span>₹</span><input type="number" min="0" step="0.01" required value={unitPrices[line.id] ?? ""} onChange={(event) => setUnitPrices((current) => ({ ...current, [line.id]: event.target.value }))} aria-label={`Unit price for ${line.label}`} /></div></label>
-                  </div>
-                ))}
+                {order.lines.map((line) => {
+                  const product = products.find((candidate) => candidate.id === line.catalogProductId);
+                  const available = product ? getAvailableQuantity(product) : 0;
+                  return (
+                    <div className="quote-line" key={line.id}>
+                      <div className="quote-line-description"><strong>{line.label}</strong><span>{line.quantity} {line.unit} requested · {available} synthetic units shown available</span></div>
+                      <label className="price-input"><span>Unit price</span><div><span>₹</span><input type="number" min="0" step="0.01" required value={unitPrices[line.id] ?? ""} onChange={(event) => setUnitPrices((current) => ({ ...current, [line.id]: event.target.value }))} aria-label={`Unit price for ${line.label}`} /></div></label>
+                    </div>
+                  );
+                })}
               </div>
-              {stockShortage && <div className="dialog-alert alert-danger"><AlertTriangle aria-hidden="true" /><span><strong>Do not substitute.</strong> A requested quantity is not available in the synthetic snapshot. Request clarification from the prescriber; the quote cannot proceed.</span></div>}
+              {stockShortage && <div className="dialog-alert alert-danger"><AlertTriangle aria-hidden="true" /><span><strong>Do not substitute.</strong> {stockCheck.issues.join(" ")} Request clarification from the prescriber; the quote cannot proceed.</span></div>}
               <div className="dialog-alert"><AlertTriangle aria-hidden="true" /><span>Prices are synthetic. Creating this demo quote only changes local screen state; no patient notification is sent.</span></div>
               <footer className="dialog-footer">
                 {stockShortage ? (

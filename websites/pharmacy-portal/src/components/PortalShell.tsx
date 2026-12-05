@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
+  AlertTriangle,
   Bell,
+  BarChart3,
   Boxes,
   CheckCircle2,
   ClipboardList,
@@ -11,6 +13,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  CalendarDays,
   PackageCheck,
   Search,
   Sun,
@@ -23,16 +26,22 @@ const navigation: Array<{ id: PageId; label: string; icon: typeof LayoutDashboar
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "orders", label: "Incoming orders", icon: ClipboardList },
   { id: "quotes", label: "Quotes", icon: Activity },
-  { id: "inventory", label: "Inventory snapshot", icon: Boxes },
+  { id: "inventory", label: "Inventory", icon: Boxes },
+  { id: "reservations", label: "Reservations", icon: CalendarDays },
   { id: "fulfilment", label: "Fulfilment", icon: PackageCheck },
+  { id: "alerts", label: "Alerts", icon: AlertTriangle },
+  { id: "analytics", label: "Analytics", icon: BarChart3 },
 ];
 
 const pageTitles: Record<PageId, string> = {
   overview: "Overview",
   orders: "Incoming orders",
   quotes: "Quotes",
-  inventory: "Inventory snapshot",
+  inventory: "Inventory",
+  reservations: "Reservations",
   fulfilment: "Fulfilment",
+  alerts: "Alerts",
+  analytics: "Analytics",
 };
 
 export function PortalShell({

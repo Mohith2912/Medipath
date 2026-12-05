@@ -3,80 +3,11 @@ import {
   BadgeCheck,
   Boxes,
   ClipboardCheck,
-  ClipboardList,
   PackageCheck,
-  PackageSearch,
-  ShieldAlert,
 } from "lucide-react";
-import type { CatalogSnapshot, PharmacyOrder, PageId } from "../domain/types";
+import type { PharmacyOrder } from "../domain/types";
 import { formatMoney } from "../domain/order-workflow";
 import { MetricCard, OrderTable, SectionHeading, StatusBadge } from "./ui";
-
-export function OverviewPage({
-  orders,
-  recentOrders,
-  onReview,
-  onNavigate,
-}: {
-  orders: PharmacyOrder[];
-  recentOrders: PharmacyOrder[];
-  onReview: (orderId: string) => void;
-  onNavigate: (page: PageId) => void;
-}) {
-  const reviewCount = orders.filter((order) => order.status === "review-needed").length;
-  const patientApprovalCount = orders.filter((order) => order.status === "awaiting-patient-approval").length;
-  const reservedCount = orders.filter((order) => order.status === "reserved" || order.status === "ready-for-pickup").length;
-  const fulfilledCount = orders.filter((order) => order.status === "fulfilled").length;
-  const visibleRecentOrders = recentOrders.slice(0, 4);
-
-  return (
-    <>
-      <SectionHeading
-        eyebrow="PHARMACY OPERATIONS · DEMO"
-        title="Good morning, pharmacy team"
-        description="Review incoming requests and keep each quote and handoff in its proper state."
-        action={<span className="readiness-pill"><span />Partner workspace preview</span>}
-      />
-
-      <section className="metric-grid" aria-label="Order workflow summary">
-        <MetricCard label="Needs pharmacy review" value={reviewCount} note="Synthetic orders awaiting review" icon={ClipboardList} tone="teal" />
-        <MetricCard label="Awaiting patient approval" value={patientApprovalCount} note="No pharmacy-side approval action" icon={ClipboardCheck} tone="blue" />
-        <MetricCard label="Reserved / preparing" value={reservedCount} note="Example fulfilment states" icon={PackageCheck} tone="violet" />
-        <MetricCard label="Fulfilled in demo" value={fulfilledCount} note="Illustrative records only" icon={BadgeCheck} tone="amber" />
-      </section>
-
-      <div className="overview-grid">
-        <section className="panel orders-panel">
-          <div className="panel-heading">
-            <div><span className="section-eyebrow">ORDER INBOX</span><h2>Recent requests</h2><p>Prescription items stay read-only during pharmacy review.</p></div>
-            <button type="button" className="text-button" onClick={() => onNavigate("orders")}>All orders <ArrowRight aria-hidden="true" /></button>
-          </div>
-          <OrderTable orders={visibleRecentOrders} onReview={onReview} />
-        </section>
-
-        <aside className="side-stack" aria-label="Workflow guidance">
-          <section className="panel workflow-panel">
-            <div className="panel-heading compact-heading"><div><span className="section-eyebrow">SAFE HANDOFF</span><h2>Quote before fulfilment</h2></div><ShieldAlert aria-hidden="true" className="panel-heading-icon" /></div>
-            <ol className="workflow-steps">
-              <li className="is-complete"><span>1</span><div><strong>Pharmacy review</strong><small>Check the signed prescription and availability.</small></div></li>
-              <li className="is-active"><span>2</span><div><strong>Patient approves quote</strong><small>Wait for the patient to accept any price changes.</small></div></li>
-              <li><span>3</span><div><strong>Reserve, then fulfil</strong><small>Confirm stock reservation before preparing handoff.</small></div></li>
-            </ol>
-            <p className="workflow-footnote">The pharmacy workspace cannot approve a quote on the patient’s behalf.</p>
-          </section>
-
-          <section className="panel inventory-preview">
-            <div className="panel-heading compact-heading"><div><span className="section-eyebrow">CATALOG SNAPSHOT</span><h2>Stock signals</h2></div><Boxes aria-hidden="true" className="panel-heading-icon" /></div>
-            <div className="stock-signal-row"><span className="stock-signal-icon stock-signal-warning"><PackageSearch aria-hidden="true" /></span><span><strong>2 items need review</strong><small>Low or unavailable in synthetic snapshot</small></span><button type="button" className="icon-link" onClick={() => onNavigate("inventory")} aria-label="Open inventory snapshot"><ArrowRight aria-hidden="true" /></button></div>
-            <p className="subtle-note">This snapshot is illustrative, not live stock. Reservation must be atomic in a connected pharmacy system.</p>
-          </section>
-        </aside>
-      </div>
-
-      <div className="authority-note"><ShieldAlert aria-hidden="true" /><p><strong>Professional boundary:</strong> pharmacy staff review and quote against a valid prescription. Do not prescribe, change a prescribed item, or substitute without the required prescriber and patient approvals.</p></div>
-    </>
-  );
-}
 
 export function OrdersPage({
   orders,
@@ -127,34 +58,6 @@ export function QuotesPage({
             </table>
           </div>
         ) : <div className="empty-state"><ClipboardCheck aria-hidden="true" /><strong>No quotes yet</strong><span>Quotes created after pharmacy review will be listed here.</span></div>}
-      </section>
-    </>
-  );
-}
-
-export function InventoryPage({ catalog }: { catalog: CatalogSnapshot[] }) {
-  return (
-    <>
-      <SectionHeading eyebrow="PHARMACY OPERATIONS" title="Inventory snapshot" description="A read-only example of stock signals. The live inventory ledger and reservations are not connected." />
-      <div className="inventory-warning"><ShieldAlert aria-hidden="true" /><span><strong>Not a source of truth.</strong> Never use this synthetic snapshot to promise availability, reserve stock, or fulfil an order.</span></div>
-      <section className="panel">
-        <div className="panel-heading"><div><span className="section-eyebrow">SYNTHETIC CATALOG</span><h2>Sample stock records</h2><p>Counts and timestamps are fictional; no stock adjustment controls are available.</p></div><span className="readonly-pill">READ ONLY</span></div>
-        <div className="table-scroll">
-          <table className="order-table inventory-table">
-            <thead><tr><th scope="col">Catalog item</th><th scope="col">Category</th><th scope="col">On-hand snapshot</th><th scope="col">Reorder point</th><th scope="col">Signal</th><th scope="col">Last counted</th></tr></thead>
-            <tbody>{catalog.map((item) => {
-              const signal = item.onHand === 0 ? "Out of stock" : item.onHand <= item.reorderAt ? "Review level" : "Within sample range";
-              return <tr key={item.id}>
-                <td><strong>{item.label}</strong><small className="table-subtext">{item.id}</small></td>
-                <td>{item.category}</td>
-                <td className="tabular">{item.onHand}</td>
-                <td className="tabular">{item.reorderAt}</td>
-                <td><span className={`stock-state ${item.onHand === 0 ? "stock-empty" : item.onHand <= item.reorderAt ? "stock-low" : "stock-ok"}`}>{signal}</span></td>
-                <td>{item.lastCounted}</td>
-              </tr>;
-            })}</tbody>
-          </table>
-        </div>
       </section>
     </>
   );
