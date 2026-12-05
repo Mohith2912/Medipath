@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import type { PharmacyOrder } from "../domain/types";
 import { formatMoney } from "../domain/order-workflow";
-import { MetricCard, OrderTable, SectionHeading, StatusBadge } from "./ui";
+import { OrderTable, SectionHeading, StatusBadge } from "./ui";
 
 export function OrdersPage({
   orders,

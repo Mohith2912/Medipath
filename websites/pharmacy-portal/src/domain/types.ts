@@ -103,6 +103,7 @@ export interface CounterReservation {
   pickupAt: string;
   status: "scheduled" | "waiting" | "ready-for-pickup" | "collected";
   paymentMethod: "online-prepaid" | "cash-at-counter" | "upi-prepaid";
+  paymentStatus: "paid" | "due-at-counter";
 }
 
 export interface DeliveryAssignment {

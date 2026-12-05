@@ -20,8 +20,10 @@ function localDate(date: Date): Date {
 }
 
 export function daysUntilExpiry(expiryDate: string, now = new Date()): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(expiryDate)) return Number.NaN;
   const [year, month, day] = expiryDate.split("-").map(Number);
   const expiry = new Date(year, month - 1, day);
+  if (expiry.getFullYear() !== year || expiry.getMonth() !== month - 1 || expiry.getDate() !== day) return Number.NaN;
   return Math.floor((expiry.getTime() - localDate(now).getTime()) / 86_400_000);
 }
 
@@ -31,7 +33,8 @@ export function getOnHandQuantity(product: MedicineProduct): number {
 
 export function getAvailableQuantity(product: MedicineProduct, now = new Date()): number {
   return product.batches.reduce((total, batch) => {
-    if (batch.status !== "active" || daysUntilExpiry(batch.expiryDate, now) < 0) return total;
+    const days = daysUntilExpiry(batch.expiryDate, now);
+    if (batch.status !== "active" || !Number.isFinite(days) || days < 0) return total;
     return total + Math.max(0, batch.quantity - batch.reservedQuantity);
   }, 0);
 }
@@ -65,7 +68,7 @@ export function getInventoryAlerts(
     for (const batch of product.batches) {
       if (batch.quantity <= 0) continue;
       const days = daysUntilExpiry(batch.expiryDate, now);
-      if (days > 30) continue;
+      if (!Number.isFinite(days) || days > 30) continue;
       const type = days < 0 ? "expired" : "expiring";
       const id = `expiry:${batch.id}`;
       if (acknowledgedIds.has(id)) continue;
@@ -114,7 +117,8 @@ export function getOrderAvailability(
 }
 
 export function isValidFutureExpiry(expiryDate: string, now = new Date()): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(expiryDate) && daysUntilExpiry(expiryDate, now) >= 0;
+  const days = daysUntilExpiry(expiryDate, now);
+  return Number.isFinite(days) && days >= 0;
 }
 
 export function createStockBatch(

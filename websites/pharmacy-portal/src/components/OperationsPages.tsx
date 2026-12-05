@@ -29,7 +29,7 @@ import type {
 import type { InventoryAlert } from "../domain/inventory";
 import { getAvailableQuantity } from "../domain/inventory";
 import { formatMoney } from "../domain/order-workflow";
-import { MetricCard, OrderTable, SectionHeading, StatusBadge } from "./ui";
+import { MetricCard, OrderTable, SectionHeading } from "./ui";
 
 export function OverviewPage({
   orders,
@@ -61,6 +61,7 @@ export function OverviewPage({
   const expiryAlertCount = alerts.filter((alert) => alert.type !== "low-stock").length;
   const pendingPickups = pickups.filter((pickup) => pickup.status !== "collected").length;
   const recentOrdersToShow = recentOrders.slice(0, 4);
+  const reviewCount = orders.filter((order) => order.status === "review-needed").length;
   const readyPickups = pickups.filter((pickup) => pickup.status === "ready-for-pickup");
   const courierQueue = deliveries.filter((delivery) => delivery.status === "preparing").length;
 
@@ -91,6 +92,7 @@ export function OverviewPage({
           <section className="panel quick-actions-panel">
             <div className="panel-heading compact-heading"><div><span className="section-eyebrow">QUICK LINKS</span><h2>Workspace actions</h2></div><Activity aria-hidden="true" className="panel-heading-icon" /></div>
             <div className="quick-action-list">
+              <button type="button" onClick={() => onNavigate("orders")}><span className="quick-action-icon"><ClipboardList aria-hidden="true" /></span><span><strong>Review incoming orders</strong><small>{reviewCount} sample requests waiting</small></span><ArrowRight aria-hidden="true" /></button>
               <button type="button" onClick={() => onNavigate("inventory")}><span className="quick-action-icon"><Boxes aria-hidden="true" /></span><span><strong>Manage catalog</strong><small>Add items or record a sample receipt</small></span><ArrowRight aria-hidden="true" /></button>
               <button type="button" onClick={() => onNavigate("alerts")}><span className="quick-action-icon quick-action-alert"><AlertTriangle aria-hidden="true" /></span><span><strong>Review alerts</strong><small>{alerts.length} unresolved sample signals</small></span><ArrowRight aria-hidden="true" /></button>
               <button type="button" onClick={() => onNavigate("analytics")}><span className="quick-action-icon quick-action-report"><ClipboardList aria-hidden="true" /></span><span><strong>Open reports</strong><small>Explore synthetic operational trends</small></span><ArrowRight aria-hidden="true" /></button>
@@ -109,7 +111,7 @@ export function OverviewPage({
           {pickups.length ? <div className="pickup-list">{pickups.slice(0, 4).map((pickup) => (
             <article className="pickup-row" key={pickup.id}>
               <span className="pickup-token">{pickup.token}</span>
-              <div><strong>{pickup.patientReference}</strong><small>{pickup.pickupAt} · {paymentLabel(pickup.paymentMethod)}</small></div>
+              <div><strong>{pickup.patientReference}</strong><small>{pickup.pickupAt} · {paymentLabel(pickup.paymentMethod)} · {paymentStatusLabel(pickup.paymentStatus)}</small></div>
               <span className={`simple-status simple-status-${pickup.status}`}>{pickup.status.replaceAll("-", " ")}</span>
               {pickup.status === "ready-for-pickup" && <button className="secondary-button" type="button" onClick={() => onCollectPickup(pickup.id)}>Record collection</button>}
             </article>
@@ -205,7 +207,7 @@ export function ReservationsPage({
                 <td><strong>{reservation.token}</strong><small className="table-subtext">{reservation.orderId}{order?.quoteId ? ` · ${order.quoteId}` : ""}</small></td>
                 <td><span className="patient-reference">{reservation.patientReference}</span></td>
                 <td>{reservation.pickupAt}</td>
-                <td>{paymentLabel(reservation.paymentMethod)}</td>
+                <td><span>{paymentLabel(reservation.paymentMethod)}</span><small className="table-subtext">{paymentStatusLabel(reservation.paymentStatus)}</small></td>
                 <td><span className={`simple-status simple-status-${reservation.status}`}>{reservation.status.replaceAll("-", " ")}</span></td>
                 <td>{reservation.status === "ready-for-pickup" ? <button type="button" className="table-action" onClick={() => onCollect(reservation.id)}>Record collection <ArrowRight aria-hidden="true" /></button> : order && <button type="button" className="table-action" onClick={() => onReview(order.id)}>Order details <ArrowRight aria-hidden="true" /></button>}</td>
               </tr>;
@@ -258,8 +260,10 @@ export function AnalyticsPage({
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = "medipath-pharmacy-sample-report.csv";
+    document.body.appendChild(anchor);
     anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   return (
@@ -299,7 +303,11 @@ export function AnalyticsPage({
 }
 
 function paymentLabel(method: CounterReservation["paymentMethod"]): string {
-  if (method === "cash-at-counter") return "Cash at counter · sample";
-  if (method === "upi-prepaid") return "UPI prepaid · sample";
-  return "Online prepaid · sample";
+  if (method === "cash-at-counter") return "Cash at counter";
+  if (method === "upi-prepaid") return "UPI prepaid";
+  return "Online prepaid";
+}
+
+function paymentStatusLabel(status: CounterReservation["paymentStatus"]): string {
+  return status === "due-at-counter" ? "Due at counter · sample" : "Paid · sample";
 }

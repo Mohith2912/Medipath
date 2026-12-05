@@ -259,9 +259,9 @@ export const initialMedicines: MedicineProduct[] = [
 ];
 
 export const initialPickups: CounterReservation[] = [
-  { id: "PICK-DEMO-401", orderId: "MP-3044", token: "MP-PX-102", patientReference: "SAMPLE-002", pickupAt: "11:30 AM", status: "ready-for-pickup", paymentMethod: "online-prepaid" },
-  { id: "PICK-DEMO-402", orderId: "MP-3045", token: "MP-PX-104", patientReference: "SAMPLE-006", pickupAt: "02:00 PM", status: "scheduled", paymentMethod: "cash-at-counter" },
-  { id: "PICK-DEMO-403", orderId: "MP-3043", token: "MP-PX-108", patientReference: "SAMPLE-018", pickupAt: "04:15 PM", status: "collected", paymentMethod: "upi-prepaid" },
+  { id: "PICK-DEMO-401", orderId: "MP-3044", token: "MP-PX-102", patientReference: "SAMPLE-002", pickupAt: "11:30 AM", status: "ready-for-pickup", paymentMethod: "online-prepaid", paymentStatus: "paid" },
+  { id: "PICK-DEMO-402", orderId: "MP-3045", token: "MP-PX-104", patientReference: "SAMPLE-006", pickupAt: "02:00 PM", status: "scheduled", paymentMethod: "cash-at-counter", paymentStatus: "due-at-counter" },
+  { id: "PICK-DEMO-403", orderId: "MP-3043", token: "MP-PX-108", patientReference: "SAMPLE-018", pickupAt: "04:15 PM", status: "collected", paymentMethod: "upi-prepaid", paymentStatus: "paid" },
 ];
 
 export const initialDeliveries: DeliveryAssignment[] = [
