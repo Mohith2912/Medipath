@@ -1,4 +1,12 @@
-import type { CatalogSnapshot, PharmacyOrder } from "./types";
+import type {
+  ActivityEvent,
+  CounterReservation,
+  DeliveryAssignment,
+  FacilitySample,
+  MedicineProduct,
+  MonthlyMetric,
+  PharmacyOrder,
+} from "./types";
 
 export const initialOrders: PharmacyOrder[] = [
   {
@@ -10,8 +18,8 @@ export const initialOrders: PharmacyOrder[] = [
     updatedAt: "8 min ago",
     status: "review-needed",
     lines: [
-      { id: "3048-A", label: "Prescription line A", quantity: 20, unit: "units", availableQuantity: 42, suggestedUnitPriceMinor: 12500 },
-      { id: "3048-B", label: "Prescription line B", quantity: 10, unit: "units", availableQuantity: 28, suggestedUnitPriceMinor: 8900 },
+      { id: "3048-A", label: "Prescription line A", catalogProductId: "CAT-DEMO-01", quantity: 20, unit: "units" },
+      { id: "3048-B", label: "Prescription line B", catalogProductId: "CAT-DEMO-02", quantity: 10, unit: "units" },
     ],
   },
   {
@@ -23,8 +31,8 @@ export const initialOrders: PharmacyOrder[] = [
     updatedAt: "19 min ago",
     status: "review-needed",
     lines: [
-      { id: "3047-A", label: "Prescription line A", quantity: 30, unit: "units", availableQuantity: 6, suggestedUnitPriceMinor: 11200 },
-      { id: "3047-B", label: "Prescription line B", quantity: 1, unit: "pack", availableQuantity: 0, suggestedUnitPriceMinor: 16400 },
+      { id: "3047-A", label: "Prescription line A", catalogProductId: "CAT-DEMO-03", quantity: 30, unit: "units" },
+      { id: "3047-B", label: "Prescription line B", catalogProductId: "CAT-DEMO-04", quantity: 1, unit: "pack" },
     ],
   },
   {
@@ -42,8 +50,8 @@ export const initialOrders: PharmacyOrder[] = [
     ],
     quoteTotalMinor: 50000,
     lines: [
-      { id: "3046-A", label: "Prescription line A", quantity: 2, unit: "packs", availableQuantity: 16, suggestedUnitPriceMinor: 15800 },
-      { id: "3046-B", label: "Prescription line B", quantity: 2, unit: "packs", availableQuantity: 20, suggestedUnitPriceMinor: 9200 },
+      { id: "3046-A", label: "Prescription line A", catalogProductId: "CAT-DEMO-01", quantity: 2, unit: "packs" },
+      { id: "3046-B", label: "Prescription line B", catalogProductId: "CAT-DEMO-05", quantity: 2, unit: "packs" },
     ],
   },
   {
@@ -60,7 +68,7 @@ export const initialOrders: PharmacyOrder[] = [
     quoteLines: [{ prescriptionLineId: "3045-A", unitPriceMinor: 24500 }],
     quoteTotalMinor: 49000,
     lines: [
-      { id: "3045-A", label: "Prescription line A", quantity: 2, unit: "packs", availableQuantity: 18, suggestedUnitPriceMinor: 24500 },
+      { id: "3045-A", label: "Prescription line A", catalogProductId: "CAT-DEMO-05", quantity: 2, unit: "packs" },
     ],
   },
   {
@@ -77,7 +85,7 @@ export const initialOrders: PharmacyOrder[] = [
     quoteLines: [{ prescriptionLineId: "3044-A", unitPriceMinor: 18900 }],
     quoteTotalMinor: 18900,
     lines: [
-      { id: "3044-A", label: "Prescription line A", quantity: 1, unit: "pack", availableQuantity: 12, suggestedUnitPriceMinor: 18900 },
+      { id: "3044-A", label: "Prescription line A", catalogProductId: "CAT-DEMO-01", quantity: 1, unit: "pack" },
     ],
   },
   {
@@ -94,15 +102,190 @@ export const initialOrders: PharmacyOrder[] = [
     quoteLines: [{ prescriptionLineId: "3043-A", unitPriceMinor: 7200 }],
     quoteTotalMinor: 7200,
     lines: [
-      { id: "3043-A", label: "Prescription line A", quantity: 1, unit: "pack", availableQuantity: 20, suggestedUnitPriceMinor: 7200 },
+      { id: "3043-A", label: "Prescription line A", catalogProductId: "CAT-DEMO-08", quantity: 1, unit: "pack" },
+    ],
+  },
+  {
+    id: "MP-3042",
+    patientReference: "SAMPLE-011",
+    prescriptionReference: "RX-DEMO-098",
+    prescriberLabel: "Synthetic prescriber record",
+    receivedAt: "Today, 9:06 AM",
+    updatedAt: "Today, 9:42 AM",
+    status: "reserved",
+    quoteId: "QT-DEMO-547",
+    patientApprovedQuoteId: "QT-DEMO-547",
+    stockReservationReference: "RES-DEMO-797",
+    quoteLines: [{ prescriptionLineId: "3042-A", unitPriceMinor: 12400 }],
+    quoteTotalMinor: 24800,
+    lines: [
+      { id: "3042-A", label: "Prescription line A", catalogProductId: "CAT-DEMO-06", quantity: 2, unit: "packs" },
+    ],
+  },
+  {
+    id: "MP-3041",
+    patientReference: "SAMPLE-024",
+    prescriptionReference: "RX-DEMO-097",
+    prescriberLabel: "Synthetic prescriber record",
+    receivedAt: "Today, 8:51 AM",
+    updatedAt: "Today, 9:18 AM",
+    status: "reserved",
+    quoteId: "QT-DEMO-546",
+    patientApprovedQuoteId: "QT-DEMO-546",
+    stockReservationReference: "RES-DEMO-796",
+    quoteLines: [{ prescriptionLineId: "3041-A", unitPriceMinor: 31000 }],
+    quoteTotalMinor: 124000,
+    lines: [
+      { id: "3041-A", label: "Prescription line A", catalogProductId: "CAT-DEMO-07", quantity: 4, unit: "packs" },
     ],
   },
 ];
 
-export const catalogSnapshots: CatalogSnapshot[] = [
-  { id: "CAT-DEMO-01", label: "Synthetic catalog item A", category: "Prescription item", onHand: 42, reorderAt: 12, lastCounted: "Today, 9:20 AM" },
-  { id: "CAT-DEMO-02", label: "Synthetic catalog item B", category: "Prescription item", onHand: 6, reorderAt: 10, lastCounted: "Today, 8:55 AM" },
-  { id: "CAT-DEMO-03", label: "Synthetic catalog item C", category: "Prescription item", onHand: 0, reorderAt: 8, lastCounted: "Today, 8:40 AM" },
-  { id: "CAT-DEMO-04", label: "Synthetic catalog item D", category: "Prescription item", onHand: 27, reorderAt: 10, lastCounted: "Yesterday" },
-  { id: "CAT-DEMO-05", label: "Synthetic catalog item E", category: "Prescription item", onHand: 14, reorderAt: 10, lastCounted: "Today, 9:02 AM" },
+export const initialMedicines: MedicineProduct[] = [
+  {
+    id: "CAT-DEMO-01",
+    name: "Synthetic product A",
+    manufacturer: "Sample manufacturer A",
+    category: "Topical",
+    unit: "tube",
+    unitPriceMinor: 4500,
+    reorderPoint: 20,
+    archived: false,
+    updatedAt: "Today, 9:20 AM",
+    batches: [{ id: "BATCH-101", batchNumber: "LOT-DEMO-A1", quantity: 75, reservedQuantity: 0, expiryDate: "2027-08-31", storageType: "ambient", status: "active", receivedAt: "2026-11-28" }],
+  },
+  {
+    id: "CAT-DEMO-02",
+    name: "Synthetic product B",
+    manufacturer: "Sample manufacturer B",
+    category: "Respiratory",
+    unit: "bottle",
+    unitPriceMinor: 15000,
+    reorderPoint: 30,
+    archived: false,
+    updatedAt: "Today, 8:55 AM",
+    batches: [{ id: "BATCH-102", batchNumber: "LOT-DEMO-B1", quantity: 28, reservedQuantity: 0, expiryDate: "2027-01-02", storageType: "ambient", status: "active", receivedAt: "2026-10-12" }],
+  },
+  {
+    id: "CAT-DEMO-03",
+    name: "Synthetic product C",
+    manufacturer: "Sample manufacturer C",
+    category: "Antibiotic",
+    unit: "unit",
+    unitPriceMinor: 11200,
+    reorderPoint: 50,
+    archived: false,
+    updatedAt: "Today, 8:40 AM",
+    batches: [{ id: "BATCH-103", batchNumber: "LOT-DEMO-C1", quantity: 6, reservedQuantity: 0, expiryDate: "2027-04-15", storageType: "ambient", status: "active", receivedAt: "2026-09-10" }],
+  },
+  {
+    id: "CAT-DEMO-04",
+    name: "Synthetic product D",
+    manufacturer: "Sample manufacturer D",
+    category: "Cardiac",
+    unit: "pack",
+    unitPriceMinor: 16400,
+    reorderPoint: 8,
+    archived: false,
+    updatedAt: "Today, 8:40 AM",
+    batches: [],
+  },
+  {
+    id: "CAT-DEMO-05",
+    name: "Synthetic product E",
+    manufacturer: "Sample manufacturer E",
+    category: "Analgesic",
+    unit: "pack",
+    unitPriceMinor: 9200,
+    reorderPoint: 50,
+    archived: false,
+    updatedAt: "Today, 9:02 AM",
+    batches: [
+      { id: "BATCH-105-A", batchNumber: "LOT-DEMO-E1", quantity: 80, reservedQuantity: 0, expiryDate: "2027-01-19", storageType: "ambient", status: "active", receivedAt: "2026-10-01" },
+      { id: "BATCH-105-B", batchNumber: "LOT-DEMO-E2", quantity: 220, reservedQuantity: 0, expiryDate: "2027-07-30", storageType: "ambient", status: "active", receivedAt: "2026-11-22" },
+    ],
+  },
+  {
+    id: "CAT-DEMO-06",
+    name: "Synthetic product F",
+    manufacturer: "Sample manufacturer F",
+    category: "Supplement",
+    unit: "pack",
+    unitPriceMinor: 12400,
+    reorderPoint: 20,
+    archived: false,
+    updatedAt: "Yesterday",
+    batches: [{ id: "BATCH-106", batchNumber: "LOT-DEMO-F1", quantity: 150, reservedQuantity: 0, expiryDate: "2027-02-13", storageType: "ambient", status: "active", receivedAt: "2026-09-28" }],
+  },
+  {
+    id: "CAT-DEMO-07",
+    name: "Synthetic product G",
+    manufacturer: "Sample manufacturer G",
+    category: "Antidiabetic",
+    unit: "pack",
+    unitPriceMinor: 31000,
+    reorderPoint: 6,
+    archived: false,
+    updatedAt: "Today, 8:18 AM",
+    batches: [{ id: "BATCH-107", batchNumber: "LOT-DEMO-G1", quantity: 4, reservedQuantity: 0, expiryDate: "2027-11-30", storageType: "temperature-controlled", status: "active", receivedAt: "2026-11-10" }],
+  },
+  {
+    id: "CAT-DEMO-08",
+    name: "Synthetic product H",
+    manufacturer: "Sample manufacturer H",
+    category: "Gastro",
+    unit: "pack",
+    unitPriceMinor: 7200,
+    reorderPoint: 15,
+    archived: false,
+    updatedAt: "Today, 9:14 AM",
+    batches: [
+      { id: "BATCH-108-A", batchNumber: "LOT-DEMO-H1", quantity: 45, reservedQuantity: 0, expiryDate: "2027-06-30", storageType: "ambient", status: "active", receivedAt: "2026-11-18" },
+      { id: "BATCH-108-B", batchNumber: "LOT-DEMO-H0", quantity: 7, reservedQuantity: 0, expiryDate: "2026-11-30", storageType: "ambient", status: "quarantined", receivedAt: "2026-06-30" },
+    ],
+  },
+  {
+    id: "CAT-DEMO-09",
+    name: "Synthetic product I",
+    manufacturer: "Sample manufacturer I",
+    category: "Other",
+    unit: "unit",
+    unitPriceMinor: 0,
+    reorderPoint: 0,
+    archived: false,
+    updatedAt: "Today, 9:30 AM",
+    batches: [],
+  },
+];
+
+export const initialPickups: CounterReservation[] = [
+  { id: "PICK-DEMO-401", orderId: "MP-3044", token: "MP-PX-102", patientReference: "SAMPLE-002", pickupAt: "11:30 AM", status: "ready-for-pickup", paymentMethod: "online-prepaid" },
+  { id: "PICK-DEMO-402", orderId: "MP-3045", token: "MP-PX-104", patientReference: "SAMPLE-006", pickupAt: "02:00 PM", status: "scheduled", paymentMethod: "cash-at-counter" },
+  { id: "PICK-DEMO-403", orderId: "MP-3043", token: "MP-PX-108", patientReference: "SAMPLE-018", pickupAt: "04:15 PM", status: "collected", paymentMethod: "upi-prepaid" },
+];
+
+export const initialDeliveries: DeliveryAssignment[] = [
+  { id: "DEL-DEMO-4412", orderId: "MP-3042", patientReference: "SAMPLE-011", partnerLabel: "Demo courier partner A", deliveryZone: "Sample Zone 01", etaLabel: "18 min (sample)", status: "in-transit", temperatureControlledPack: false, updatedAt: "11 min ago" },
+  { id: "DEL-DEMO-4418", orderId: "MP-3041", patientReference: "SAMPLE-024", partnerLabel: "Demo courier partner B", deliveryZone: "Sample Zone 03", etaLabel: "Partner update pending", status: "preparing", temperatureControlledPack: true, updatedAt: "5 min ago" },
+];
+
+export const initialActivity: ActivityEvent[] = [
+  { id: "EVENT-DEMO-01", title: "Stock receipt recorded", detail: "Synthetic product A · 20 sample units received", occurredAt: "4 min ago", actor: "Demo pharmacist" },
+  { id: "EVENT-DEMO-02", title: "New reservation received", detail: "Order MP-3048 · synthetic patient reference", occurredAt: "11 min ago", actor: "Demo system" },
+  { id: "EVENT-DEMO-03", title: "Low-stock alert raised", detail: "Synthetic product C · sample available stock below its configured reorder point", occurredAt: "28 min ago", actor: "Demo rules" },
+];
+
+export const facilitySamples: FacilitySample[] = [
+  { id: "FAC-DEMO-01", name: "Temperature-controlled storage", reading: "4.2 °C", reportedAt: "Illustrative reading", state: "sample-only" },
+  { id: "FAC-DEMO-02", name: "Ambient storage area", reading: "22.4 °C", reportedAt: "Illustrative reading", state: "sample-only" },
+  { id: "FAC-DEMO-03", name: "Sensor telemetry", reading: "Not connected", reportedAt: "No live feed", state: "not-connected" },
+];
+
+export const monthlyMetrics: MonthlyMetric[] = [
+  { month: "Jul", reviewedOrders: 88, fulfilledOrders: 71 },
+  { month: "Aug", reviewedOrders: 95, fulfilledOrders: 79 },
+  { month: "Sep", reviewedOrders: 103, fulfilledOrders: 87 },
+  { month: "Oct", reviewedOrders: 108, fulfilledOrders: 90 },
+  { month: "Nov", reviewedOrders: 116, fulfilledOrders: 96 },
+  { month: "Dec", reviewedOrders: 121, fulfilledOrders: 101 },
 ];

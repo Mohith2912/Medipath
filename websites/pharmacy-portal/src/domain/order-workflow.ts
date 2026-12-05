@@ -1,4 +1,6 @@
 import type { OrderStatus, PharmacyOrder } from "./types";
+import type { MedicineProduct } from "./types";
+import { getOrderAvailability } from "./inventory";
 
 const permittedTransitions: Record<OrderStatus, readonly OrderStatus[]> = {
   "review-needed": ["needs-clarification"],
@@ -33,12 +35,14 @@ export function quoteTotal(
 export function createQuote(
   order: PharmacyOrder,
   unitPricesMinor: Record<string, number>,
+  products: MedicineProduct[],
 ): PharmacyOrder {
   if (order.status !== "review-needed") {
     throw new Error("Only an order awaiting pharmacy review can be quoted.");
   }
-  if (order.lines.some((line) => line.availableQuantity < line.quantity)) {
-    throw new Error("Request prescriber clarification when an item cannot be supplied as written.");
+  const availability = getOrderAvailability(order, products);
+  if (!availability.available) {
+    throw new Error(`Request prescriber clarification. ${availability.issues.join(" ")}`);
   }
 
   const quoteLines = order.lines.map((line) => ({
