@@ -1,0 +1,108 @@
+import type { CatalogSnapshot, PharmacyOrder } from "./types";
+
+export const initialOrders: PharmacyOrder[] = [
+  {
+    id: "MP-3048",
+    patientReference: "SAMPLE-014",
+    prescriptionReference: "RX-DEMO-104",
+    prescriberLabel: "Synthetic prescriber record",
+    receivedAt: "8 min ago",
+    updatedAt: "8 min ago",
+    status: "review-needed",
+    lines: [
+      { id: "3048-A", label: "Prescription line A", quantity: 20, unit: "units", availableQuantity: 42, suggestedUnitPriceMinor: 12500 },
+      { id: "3048-B", label: "Prescription line B", quantity: 10, unit: "units", availableQuantity: 28, suggestedUnitPriceMinor: 8900 },
+    ],
+  },
+  {
+    id: "MP-3047",
+    patientReference: "SAMPLE-009",
+    prescriptionReference: "RX-DEMO-103",
+    prescriberLabel: "Synthetic prescriber record",
+    receivedAt: "19 min ago",
+    updatedAt: "19 min ago",
+    status: "review-needed",
+    lines: [
+      { id: "3047-A", label: "Prescription line A", quantity: 30, unit: "units", availableQuantity: 6, suggestedUnitPriceMinor: 11200 },
+      { id: "3047-B", label: "Prescription line B", quantity: 1, unit: "pack", availableQuantity: 0, suggestedUnitPriceMinor: 16400 },
+    ],
+  },
+  {
+    id: "MP-3046",
+    patientReference: "SAMPLE-021",
+    prescriptionReference: "RX-DEMO-102",
+    prescriberLabel: "Synthetic prescriber record",
+    receivedAt: "32 min ago",
+    updatedAt: "12 min ago",
+    status: "awaiting-patient-approval",
+    quoteId: "QT-DEMO-552",
+    quoteLines: [
+      { prescriptionLineId: "3046-A", unitPriceMinor: 15800 },
+      { prescriptionLineId: "3046-B", unitPriceMinor: 9200 },
+    ],
+    quoteTotalMinor: 50000,
+    lines: [
+      { id: "3046-A", label: "Prescription line A", quantity: 2, unit: "packs", availableQuantity: 16, suggestedUnitPriceMinor: 15800 },
+      { id: "3046-B", label: "Prescription line B", quantity: 2, unit: "packs", availableQuantity: 20, suggestedUnitPriceMinor: 9200 },
+    ],
+  },
+  {
+    id: "MP-3045",
+    patientReference: "SAMPLE-006",
+    prescriptionReference: "RX-DEMO-101",
+    prescriberLabel: "Synthetic prescriber record",
+    receivedAt: "Today, 9:14 AM",
+    updatedAt: "Today, 9:28 AM",
+    status: "reserved",
+    quoteId: "QT-DEMO-551",
+    patientApprovedQuoteId: "QT-DEMO-551",
+    stockReservationReference: "RES-DEMO-801",
+    quoteLines: [{ prescriptionLineId: "3045-A", unitPriceMinor: 24500 }],
+    quoteTotalMinor: 49000,
+    lines: [
+      { id: "3045-A", label: "Prescription line A", quantity: 2, unit: "packs", availableQuantity: 18, suggestedUnitPriceMinor: 24500 },
+    ],
+  },
+  {
+    id: "MP-3044",
+    patientReference: "SAMPLE-002",
+    prescriptionReference: "RX-DEMO-100",
+    prescriberLabel: "Synthetic prescriber record",
+    receivedAt: "Today, 8:42 AM",
+    updatedAt: "Today, 10:05 AM",
+    status: "ready-for-pickup",
+    quoteId: "QT-DEMO-550",
+    patientApprovedQuoteId: "QT-DEMO-550",
+    stockReservationReference: "RES-DEMO-800",
+    quoteLines: [{ prescriptionLineId: "3044-A", unitPriceMinor: 18900 }],
+    quoteTotalMinor: 18900,
+    lines: [
+      { id: "3044-A", label: "Prescription line A", quantity: 1, unit: "pack", availableQuantity: 12, suggestedUnitPriceMinor: 18900 },
+    ],
+  },
+  {
+    id: "MP-3043",
+    patientReference: "SAMPLE-018",
+    prescriptionReference: "RX-DEMO-099",
+    prescriberLabel: "Synthetic prescriber record",
+    receivedAt: "Yesterday",
+    updatedAt: "Yesterday",
+    status: "fulfilled",
+    quoteId: "QT-DEMO-548",
+    patientApprovedQuoteId: "QT-DEMO-548",
+    stockReservationReference: "RES-DEMO-798",
+    quoteLines: [{ prescriptionLineId: "3043-A", unitPriceMinor: 7200 }],
+    quoteTotalMinor: 7200,
+    lines: [
+      { id: "3043-A", label: "Prescription line A", quantity: 1, unit: "pack", availableQuantity: 20, suggestedUnitPriceMinor: 7200 },
+    ],
+  },
+];
+
+export const catalogSnapshots: CatalogSnapshot[] = [
+  { id: "CAT-DEMO-01", label: "Synthetic catalog item A", category: "Prescription item", onHand: 42, reorderAt: 12, lastCounted: "Today, 9:20 AM" },
+  { id: "CAT-DEMO-02", label: "Synthetic catalog item B", category: "Prescription item", onHand: 6, reorderAt: 10, lastCounted: "Today, 8:55 AM" },
+  { id: "CAT-DEMO-03", label: "Synthetic catalog item C", category: "Prescription item", onHand: 0, reorderAt: 8, lastCounted: "Today, 8:40 AM" },
+  { id: "CAT-DEMO-04", label: "Synthetic catalog item D", category: "Prescription item", onHand: 27, reorderAt: 10, lastCounted: "Yesterday" },
+  { id: "CAT-DEMO-05", label: "Synthetic catalog item E", category: "Prescription item", onHand: 14, reorderAt: 10, lastCounted: "Today, 9:02 AM" },
+];
