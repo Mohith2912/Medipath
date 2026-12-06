@@ -2597,6 +2597,7 @@ input:focus-visible {
   align-items: center;
   gap: 10px;
   padding: 11px 5px;
+  border: 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
   cursor: pointer;
@@ -3553,6 +3554,16 @@ input:focus-visible {
   backdrop-filter: blur(22px) saturate(145%);
 }
 
+.panel {
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.panel:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand-teal) 18%, var(--line));
+  box-shadow: 0 25px 54px -38px rgba(15, 38, 67, 0.5), inset 0 1px rgba(255, 255, 255, 0.82);
+}
+
 .pharmacy-root[data-theme="dark"] .metric-card,
 .pharmacy-root[data-theme="dark"] .panel,
 .pharmacy-root[data-theme="dark"] .inventory-item-card,
@@ -3602,6 +3613,10 @@ input:focus-visible {
 .pharmacy-root[data-theme="dark"] .metric-card:hover,
 .pharmacy-root[data-theme="dark"] .inventory-item-card:hover {
   box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.92), inset 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.pharmacy-root[data-theme="dark"] .panel:hover {
+  box-shadow: 0 30px 60px -38px rgba(0, 0, 0, 0.95), inset 0 1px rgba(255, 255, 255, 0.09);
 }
 
 .auth-screen {
@@ -3660,7 +3675,8 @@ input:focus-visible {
 
 @media (hover: none) {
   .metric-card:hover,
-  .inventory-item-card:hover {
+  .inventory-item-card:hover,
+  .panel:hover {
     transform: none;
   }
 }
@@ -3668,6 +3684,7 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .metric-card,
   .inventory-item-card,
+  .panel,
   .auth-feature {
     transition: none;
   }
