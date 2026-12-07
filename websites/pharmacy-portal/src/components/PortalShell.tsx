@@ -1,47 +1,47 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
-  Activity,
-  AlertTriangle,
   Bell,
-  BarChart3,
   Boxes,
-  CheckCircle2,
   ClipboardList,
-  LayoutDashboard,
   LogOut,
   Menu,
   Moon,
-  CalendarDays,
-  PackageCheck,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Rows,
   Search,
   Sun,
-  X,
 } from "lucide-react";
-import type { ReactNode } from "react";
-import type { PageId } from "../domain/types";
+import { navItems } from "../domain/data";
+import type { CounterReservation, MedicineProduct, PageId, PharmacyOrder } from "../domain/types";
+import type { PharmacyRole } from "./SignInScreen";
+import { Button, IconButton } from "./ui";
 
-const navigation: Array<{ id: PageId; label: string; icon: typeof LayoutDashboard }> = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "orders", label: "Incoming orders", icon: ClipboardList },
-  { id: "quotes", label: "Quotes", icon: Activity },
-  { id: "inventory", label: "Inventory", icon: Boxes },
-  { id: "reservations", label: "Reservations", icon: CalendarDays },
-  { id: "fulfilment", label: "Fulfilment", icon: PackageCheck },
-  { id: "alerts", label: "Alerts", icon: AlertTriangle },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
+const navCategories: Array<{
+  category: string;
+  items: PageId[];
+}> = [
+  {
+    category: "Dispensary Operations",
+    items: ["overview", "orders", "quotes", "fulfilment"],
+  },
+  {
+    category: "Inventory & Logistics",
+    items: ["inventory", "reservations", "alerts"],
+  },
+  {
+    category: "Reporting & Settings",
+    items: ["analytics", "settings"],
+  },
 ];
 
-const pageTitles: Record<PageId, string> = {
-  overview: "Overview",
-  orders: "Incoming orders",
-  quotes: "Quotes",
-  inventory: "Inventory",
-  reservations: "Reservations",
-  fulfilment: "Fulfilment",
-  alerts: "Alerts",
-  analytics: "Analytics",
+const roleLabels: Record<PharmacyRole, string> = {
+  pharmacist: "Lead Pharmacist",
+  technician: "Pharmacy Tech",
 };
 
 export function PortalShell({
@@ -51,9 +51,21 @@ export function PortalShell({
   query,
   onQueryChange,
   reviewCount,
+  alertCount,
+  orders,
+  products,
+  pickups,
+  onOpenOrder,
+  onNewOrder,
+  onOpenNotifications,
   theme,
   onToggleTheme,
+  density,
+  onToggleDensity,
+  role,
+  isOffline,
   onSignOut,
+  mainRef,
 }: {
   activePage: PageId;
   onNavigate: (page: PageId) => void;
@@ -61,24 +73,71 @@ export function PortalShell({
   query: string;
   onQueryChange: (value: string) => void;
   reviewCount: number;
+  alertCount: number;
+  orders: PharmacyOrder[];
+  products: MedicineProduct[];
+  pickups: CounterReservation[];
+  onOpenOrder: (orderId: string) => void;
+  onNewOrder: () => void;
+  onOpenNotifications: () => void;
   theme: "light" | "dark";
   onToggleTheme: () => void;
+  density: "comfortable" | "compact";
+  onToggleDensity: () => void;
+  role: PharmacyRole;
+  isOffline: boolean;
   onSignOut: () => void;
+  mainRef: React.RefObject<HTMLElement | null>;
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    function focusSearch(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if (
+        (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) ||
+        (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName ?? ""))
+      ) {
         event.preventDefault();
-        searchInputRef.current?.focus();
+        searchRef.current?.focus();
       }
-    }
-
-    window.addEventListener("keydown", focusSearch);
-    return () => window.removeEventListener("keydown", focusSearch);
+    };
+    document.addEventListener("keydown", handleShortcut);
+    return () => document.removeEventListener("keydown", handleShortcut);
   }, []);
+
+  const currentTitle = navItems.find((item) => item.id === activePage)?.label ?? "Overview";
+  const searchTerm = query.trim().toLowerCase();
+  const globalSearchResults = searchTerm
+    ? [
+        ...orders
+          .filter((item) => `${item.id} ${item.patientReference} ${item.prescriptionReference} ${item.status}`.toLowerCase().includes(searchTerm))
+          .map((item) => ({
+            kind: "order" as const,
+            id: item.id,
+            title: item.id,
+            detail: `${item.patientReference} · ${item.prescriptionReference}`,
+          })),
+        ...products
+          .filter((item) => !item.archived && `${item.name} ${item.id} ${item.category} ${item.manufacturer}`.toLowerCase().includes(searchTerm))
+          .map((item) => ({
+            kind: "product" as const,
+            id: item.id,
+            title: item.name,
+            detail: `${item.category} · ${item.id}`,
+          })),
+        ...pickups
+          .filter((item) => `${item.token} ${item.patientReference} ${item.orderId}`.toLowerCase().includes(searchTerm))
+          .map((item) => ({
+            kind: "pickup" as const,
+            id: item.orderId,
+            title: item.token,
+            detail: `${item.patientReference} · Pickup ${item.pickupAt}`,
+          })),
+      ].slice(0, 7)
+    : [];
 
   function navigate(page: PageId) {
     onNavigate(page);
@@ -86,78 +145,224 @@ export function PortalShell({
   }
 
   return (
-    <div className="pharmacy-root" data-theme={theme}>
+    <div
+      className={`portal-root ${density === "compact" ? "density-compact" : ""}`.trim()}
+      data-theme={theme}
+      style={{ colorScheme: theme }}
+    >
       <a className="skip-link" href="#main-content">Skip to content</a>
-      {mobileNavOpen && <button className="nav-backdrop" type="button" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation" />}
-
-      <aside className={`sidebar${mobileNavOpen ? " is-open" : ""}`} aria-label="Pharmacy workspace navigation">
-        <div className="sidebar-brand">
-          <a className="brand-lockup" href="/" aria-label="MediPath Pharmacy home" onClick={(event) => { event.preventDefault(); navigate("overview"); }}>
-            <span className="brand-logo"><img src="/medipath-logo.png" alt="" /></span>
-            <span className="brand-name"><img src="/medipath-wordmark.png" alt="" /><small>PHARMACY WORKSPACE</small></span>
-          </a>
-          <button className="icon-button mobile-nav-close" type="button" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation"><X aria-hidden="true" /></button>
-        </div>
-
-        <div className="organisation-card">
-          <span className="organisation-avatar">MP</span>
-          <span><strong>MediPath Demo</strong><small><span className="connection-dot" /> Partner workspace</small></span>
-        </div>
-
-        <nav className="side-nav" aria-label="Workspace sections">
-          <p className="nav-label">PHARMACY OPERATIONS</p>
-          {navigation.map(({ id, label, icon: Icon }) => (
-            <button
-              className={`nav-item${activePage === id ? " is-active" : ""}`}
-              type="button"
-              key={id}
-              onClick={() => navigate(id)}
-              aria-current={activePage === id ? "page" : undefined}
+      <div className="app-shell">
+        <aside
+          className={`sidebar${mobileNavOpen ? " is-open" : ""}${sidebarCollapsed ? " is-collapsed" : ""}`}
+          aria-label="Pharmacy navigation"
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" }}>
+            <a
+              className="brand"
+              href="#overview"
+              onClick={(event) => {
+                event.preventDefault();
+                navigate("overview");
+              }}
+              aria-label="MediPath Pharmacy home"
             >
-              <Icon aria-hidden="true" />
-              <span>{label}</span>
-              {id === "orders" && reviewCount > 0 && <span className="nav-count">{reviewCount}</span>}
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="profile-summary">
-            <span className="profile-avatar">PR</span>
-            <span><strong>Pharmacy reviewer</strong><small>Demo role · Not authenticated</small></span>
+              <span className="brand-mark" aria-hidden="true"><img src="/medipath-logo.png" alt="" /></span>
+              <span className="brand-wordmark">
+                <img src="/medipath-wordmark.png" alt="" />
+                <span>PHARMACY ERP</span>
+              </span>
+            </a>
+            {!sidebarCollapsed && (
+              <button
+                type="button"
+                className="sidebar-collapse-toggle"
+                onClick={() => setSidebarCollapsed(true)}
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar"
+              >
+                <PanelLeftClose />
+              </button>
+            )}
           </div>
-          <button className="nav-item signout-button" type="button" onClick={onSignOut}>
-            <LogOut aria-hidden="true" /><span>Exit demo</span>
-          </button>
+          {sidebarCollapsed && (
+            <button
+              type="button"
+              className="sidebar-collapse-toggle"
+              onClick={() => setSidebarCollapsed(false)}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <PanelLeftOpen />
+            </button>
+          )}
+          <div className="branch-switcher">
+            <span className="branch-avatar" aria-hidden="true">MP</span>
+            <span className="branch-copy">
+              <strong>MediPath Campus</strong>
+              <small><span className="branch-status-dot" aria-hidden="true" /> Central Pharmacy · Live</small>
+            </span>
+          </div>
+          <nav className="primary-nav" aria-label="Workspace sections">
+            {navCategories.map((group) => (
+              <div className="nav-group" key={group.category}>
+                <p className="nav-label">{group.category}</p>
+                {group.items.map((id) => {
+                  const item = navItems.find((n) => n.id === id);
+                  if (!item) return null;
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      className={`nav-item${activePage === item.id ? " is-active" : ""}`}
+                      type="button"
+                      key={item.id}
+                      data-view={item.id}
+                      onClick={() => navigate(item.id)}
+                      aria-current={activePage === item.id ? "page" : undefined}
+                      title={sidebarCollapsed ? item.label : undefined}
+                    >
+                      <span className="nav-icon"><Icon /></span>
+                      <span>{item.label}</span>
+                      {item.id === "orders" && <span className="nav-count">{reviewCount}</span>}
+                      {item.id === "alerts" && alertCount > 0 && <span className="nav-alert" aria-label="Open alerts" />}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+          <div className="sidebar-bottom">
+            <div className="profile-summary" aria-label="Staff profile">
+              <span className="profile-avatar" aria-hidden="true">
+                {role === "pharmacist" ? "PH" : "PT"}
+              </span>
+              <span className="profile-copy">
+                <strong>{roleLabels[role]}</strong>
+                <small>Connected · Pharmacy Access</small>
+              </span>
+            </div>
+          </div>
+        </aside>
+
+        <div className={`page-column${sidebarCollapsed ? " sidebar-collapsed" : ""}`}>
+          {isOffline && (
+            <div className="offline-banner" role="status">
+              <span aria-hidden="true">!</span> Network offline. Working with local cached records.
+            </div>
+          )}
+          <header className="topbar">
+            <IconButton
+              className="menu-button"
+              label={mobileNavOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={mobileNavOpen}
+              onClick={() => setMobileNavOpen((open) => !open)}
+            >
+              <Menu />
+            </IconButton>
+            <div className="breadcrumb">
+              <span>MediPath Pharmacy</span>
+              <span className="crumb-separator">/</span>
+              <strong>{currentTitle}</strong>
+            </div>
+            <div className="topbar-tools">
+              <Button variant="primary" className="topbar-book" onClick={onNewOrder}>
+                <Plus />New order
+              </Button>
+              <div className="search-container">
+                <label className="global-search">
+                  <Search aria-hidden="true" />
+                  <input
+                    ref={searchRef}
+                    type="search"
+                    value={query}
+                    onFocus={() => setSearchOpen(true)}
+                    onChange={(event) => {
+                      onQueryChange(event.target.value);
+                      setSearchOpen(true);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setSearchOpen(false);
+                    }}
+                    placeholder="Search pharmacy..."
+                    aria-label="Search orders, catalog items, and reservations"
+                    aria-expanded={searchOpen && Boolean(searchTerm)}
+                    aria-controls="global-search-results"
+                  />
+                  <kbd>⌘ K</kbd>
+                </label>
+                {searchOpen && searchTerm && (
+                  <div className="search-results" id="global-search-results" role="region" aria-label="Search results">
+                    {globalSearchResults.length ? (
+                      globalSearchResults.map((result) => (
+                        <button
+                          type="button"
+                          className="search-result"
+                          key={`${result.kind}-${result.id}-${result.title}`}
+                          onClick={() => {
+                            setSearchOpen(false);
+                            if (result.kind === "order") {
+                              navigate("orders");
+                              onOpenOrder(result.id);
+                            } else if (result.kind === "product") {
+                              navigate("inventory");
+                              onQueryChange(result.title);
+                            } else {
+                              navigate("reservations");
+                              onQueryChange(result.title);
+                            }
+                          }}
+                        >
+                          <span className="search-result-icon">
+                            {result.kind === "product" ? <Boxes /> : <ClipboardList />}
+                          </span>
+                          <span>
+                            <strong>{result.title}</strong>
+                            <small>{result.detail}</small>
+                          </span>
+                        </button>
+                      ))
+                    ) : (
+                      <p className="search-empty">No orders, catalog items, or pickups found.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <IconButton label="Notifications" onClick={onOpenNotifications}>
+                <Bell />
+              </IconButton>
+              <IconButton
+                className="theme-toggle"
+                label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+                aria-pressed={theme === "dark"}
+                onClick={onToggleTheme}
+              >
+                {theme === "light" ? <Moon /> : <Sun />}
+              </IconButton>
+              <IconButton
+                label={density === "comfortable" ? "Switch to compact table density" : "Switch to comfortable density"}
+                title={density === "comfortable" ? "Compact density" : "Comfortable density"}
+                onClick={onToggleDensity}
+              >
+                <Rows />
+              </IconButton>
+              <IconButton label="Sign out" onClick={onSignOut}>
+                <LogOut />
+              </IconButton>
+            </div>
+          </header>
+          <main className="main-content" id="main-content" tabIndex={-1} ref={mainRef}>
+            <div className="page-transition-enter" key={activePage}>
+              {children}
+            </div>
+          </main>
         </div>
-      </aside>
-
-      <div className="page-column">
-        <header className="topbar">
-          <button className="icon-button mobile-menu-button" type="button" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation" aria-expanded={mobileNavOpen}>
-            <Menu aria-hidden="true" />
-          </button>
-          <div className="breadcrumb"><span>MediPath</span><span className="breadcrumb-separator">/</span><strong>{pageTitles[activePage]}</strong></div>
-          <div className="topbar-actions">
-            <label className="search-field">
-              <Search aria-hidden="true" />
-              <input ref={searchInputRef} type="search" value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Search orders..." aria-label="Search synthetic pharmacy orders" />
-              <kbd>⌘ K</kbd>
-            </label>
-            <span className="demo-topbar-chip"><CheckCircle2 aria-hidden="true" /> Demo mode</span>
-            <button className="icon-button theme-button" type="button" onClick={onToggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}>
-              {theme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
-            </button>
-            <button className="icon-button notification-button" type="button" aria-label="No notifications" title="No connected notifications" disabled><Bell aria-hidden="true" /></button>
-          </div>
-        </header>
-        <main className="main-content" id="main-content" tabIndex={-1}>
-          <div className="demo-banner" role="note">
-            <span className="demo-banner-icon"><Activity aria-hidden="true" /></span>
-            <span><strong>Prototype · Synthetic records only.</strong> No real prescriptions, patient messages, inventory, reservations, or fulfilment are connected.</span>
-          </div>
-          {children}
-        </main>
+        {mobileNavOpen && (
+          <button
+            className="sidebar-scrim is-visible"
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setMobileNavOpen(false)}
+          />
+        )}
       </div>
     </div>
   );

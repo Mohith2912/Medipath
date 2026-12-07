@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Check, ChevronRight, LockKeyhole, X } from "lucide-react";
 import type { FormEvent } from "react";
+import { AlertTriangle, Check, ChevronRight, LockKeyhole } from "lucide-react";
 import type { MedicineProduct, PharmacyOrder } from "../domain/types";
 import { getAvailableQuantity, getOrderAvailability } from "../domain/inventory";
 import { formatMoney } from "../domain/order-workflow";
-import { StatusBadge } from "./ui";
+import { Button, DialogFrame, OrderStatusBadge } from "./ui";
 
 export function OrderReviewDialog({
   order,
@@ -22,10 +22,12 @@ export function OrderReviewDialog({
   onRequestClarification: (orderId: string) => void;
 }) {
   const [unitPrices, setUnitPrices] = useState<Record<string, string>>(() =>
-    Object.fromEntries(order.lines.map((line) => {
-      const product = products.find((candidate) => candidate.id === line.catalogProductId);
-      return [line.id, ((product?.unitPriceMinor ?? 0) / 100).toFixed(2)];
-    })),
+    Object.fromEntries(
+      order.lines.map((line) => {
+        const product = products.find((candidate) => candidate.id === line.catalogProductId);
+        return [line.id, ((product?.unitPriceMinor ?? 0) / 100).toFixed(2)];
+      }),
+    ),
   );
   const stockCheck = getOrderAvailability(order, products);
   const stockShortage = !stockCheck.available;
@@ -39,62 +41,149 @@ export function OrderReviewDialog({
   }
 
   return (
-    <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="review-dialog" role="dialog" aria-modal="true" aria-labelledby="review-dialog-title">
-        <header className="dialog-header">
-          <div><span className="section-eyebrow">ORDER REVIEW · SYNTHETIC</span><h2 id="review-dialog-title">{order.id}</h2><p>{order.patientReference} · Prescription {order.prescriptionReference}</p></div>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Close order details"><X aria-hidden="true" /></button>
-        </header>
-
-        <div className="dialog-content">
-          <div className="review-summary">
-            <div><span>Prescriber</span><strong>{order.prescriberLabel}</strong></div>
-            <div><span>Received</span><strong>{order.receivedAt}</strong></div>
-            <div><span>Current status</span><StatusBadge status={order.status} /></div>
-          </div>
-
-          <div className="line-items-heading"><div><h3>Prescription lines</h3><p>Read-only from the prescriber's signed order.</p></div><LockKeyhole aria-hidden="true" /></div>
-          {order.status === "review-needed" ? (
-            <form onSubmit={submitQuote}>
-              <div className="quote-lines">
-                {order.lines.map((line) => {
-                  const product = products.find((candidate) => candidate.id === line.catalogProductId);
-                  const available = product ? getAvailableQuantity(product) : 0;
-                  return (
-                    <div className="quote-line" key={line.id}>
-                      <div className="quote-line-description"><strong>{line.label}</strong><span>{line.quantity} {line.unit} requested · {available} synthetic units shown available</span></div>
-                      <label className="price-input"><span>Unit price</span><div><span>₹</span><input type="number" min="0" step="0.01" required value={unitPrices[line.id] ?? ""} onChange={(event) => setUnitPrices((current) => ({ ...current, [line.id]: event.target.value }))} aria-label={`Unit price for ${line.label}`} /></div></label>
-                    </div>
-                  );
-                })}
-              </div>
-              {stockShortage && <div className="dialog-alert alert-danger"><AlertTriangle aria-hidden="true" /><span><strong>Do not substitute.</strong> {stockCheck.issues.join(" ")} Request clarification from the prescriber; the quote cannot proceed.</span></div>}
-              <div className="dialog-alert"><AlertTriangle aria-hidden="true" /><span>Prices are synthetic. Creating this demo quote only changes local screen state; no patient notification is sent.</span></div>
-              <footer className="dialog-footer">
-                {stockShortage ? (
-                  <button type="button" className="secondary-button" onClick={() => onRequestClarification(order.id)}>Flag for clarification</button>
-                ) : (
-                  <button type="submit" className="primary-button">Prepare quote <ChevronRight aria-hidden="true" /></button>
-                )}
-              </footer>
-            </form>
-          ) : (
-            <div className="quote-readonly">
-              {order.quoteId ? (
-                <>
-                  <div className="readonly-quote-total"><span>{order.quoteId} · Quoted total</span><strong>{formatMoney(order.quoteTotalMinor ?? 0)}</strong></div>
-                  <div className="quote-step-list">
-                    <div className={order.status === "awaiting-patient-approval" ? "step-current" : "step-complete"}><span>1</span><strong>Pharmacy quote prepared</strong></div>
-                    <div className={order.patientApprovedQuoteId ? "step-complete" : "step-current"}><span>2</span><strong>{order.patientApprovedQuoteId ? "Patient approval recorded" : "Waiting for patient approval"}</strong></div>
-                    <div className={order.stockReservationReference ? "step-complete" : "step-pending"}><span>3</span><strong>{order.stockReservationReference ? "Stock reservation recorded" : "Reservation not recorded"}</strong></div>
-                  </div>
-                </>
-              ) : <p className="subtle-note">No quote has been prepared for this order.</p>}
-              {order.status === "awaiting-patient-approval" && <div className="dialog-alert"><Check aria-hidden="true" /><span>Wait for the patient's decision. Pharmacy staff cannot approve this quote on their behalf.</span></div>}
-            </div>
-          )}
+    <DialogFrame
+      title="Prescription order"
+      description={`${order.patientReference} · Prescription ${order.prescriptionReference}`}
+      onClose={onClose}
+      variant="drawer"
+    >
+      <div className="drawer-body">
+        <div className="detail-patient">
+          <span className="patient-avatar">{order.patientReference.slice(0, 2).toUpperCase()}</span>
+          <span>
+            <strong>{order.patientReference}</strong>
+            <small>Order {order.id}</small>
+          </span>
         </div>
-      </section>
-    </div>
+
+        <dl className="detail-list">
+          <div>
+            <dt>Prescriber</dt>
+            <dd>{order.prescriberLabel}</dd>
+          </div>
+          <div>
+            <dt>Prescription ref</dt>
+            <dd>{order.prescriptionReference}</dd>
+          </div>
+          <div>
+            <dt>Received</dt>
+            <dd>{order.receivedAt}</dd>
+          </div>
+          <div>
+            <dt>Workflow status</dt>
+            <dd><OrderStatusBadge status={order.status} /></dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd>{order.updatedAt}</dd>
+          </div>
+          <div>
+            <dt>Branch</dt>
+            <dd>Central Pharmacy</dd>
+          </div>
+        </dl>
+
+        <div style={{ marginTop: "22px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+          <div>
+            <strong style={{ display: "block", fontSize: "13px" }}>Prescription lines</strong>
+            <small style={{ color: "var(--text-muted)", fontSize: "11.5px" }}>
+              Read-only from the prescriber&apos;s signed order.
+            </small>
+          </div>
+          <LockKeyhole style={{ width: 16, height: 16, color: "var(--text-muted)" }} aria-hidden="true" />
+        </div>
+
+        {order.status === "review-needed" ? (
+          <form id="quote-review-form" onSubmit={submitQuote}>
+            <div className="quote-lines-list">
+              {order.lines.map((line) => {
+                const product = products.find((candidate) => candidate.id === line.catalogProductId);
+                const available = product ? getAvailableQuantity(product) : 0;
+                return (
+                  <div className="quote-line-card" key={line.id}>
+                    <div className="quote-line-info">
+                      <strong>{line.label}</strong>
+                      <small>{line.quantity} {line.unit} requested · {available} available</small>
+                    </div>
+                    <div className="quote-price-field">
+                      <label htmlFor={`price-${line.id}`}>Unit price</label>
+                      <div className="quote-price-input-wrap">
+                        <span>₹</span>
+                        <input
+                          id={`price-${line.id}`}
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          required
+                          value={unitPrices[line.id] ?? ""}
+                          onChange={(event) =>
+                            setUnitPrices((current) => ({ ...current, [line.id]: event.target.value }))
+                          }
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {stockShortage && (
+              <div className="detail-note" style={{ borderColor: "rgba(239, 68, 68, 0.35)", background: "var(--danger-bg)", color: "var(--status-danger-text)" }}>
+                <AlertTriangle style={{ width: 14, height: 14, verticalAlign: "text-bottom", marginRight: 6 }} aria-hidden="true" />
+                <strong>Do not substitute.</strong> {stockCheck.issues.join(" ")} Request clarification from the prescriber before quoting.
+              </div>
+            )}
+          </form>
+        ) : (
+          <div style={{ marginTop: "14px" }}>
+            <div className="quote-lines-list">
+              {order.lines.map((line) => (
+                <div className="quote-line-card" key={line.id}>
+                  <div className="quote-line-info">
+                    <strong>{line.label}</strong>
+                    <small>{line.quantity} {line.unit}</small>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {order.quoteId ? (
+              <div className="payment-summary" style={{ marginTop: "12px" }}>
+                <span>{order.quoteId} · Quoted total</span>
+                <strong>{formatMoney(order.quoteTotalMinor ?? 0)}</strong>
+                <small>
+                  {order.patientApprovedQuoteId ? "Patient approved" : "Waiting for patient approval"} ·{" "}
+                  {order.stockReservationReference ? `Reserved (${order.stockReservationReference})` : "Not yet reserved"}
+                </small>
+              </div>
+            ) : (
+              <p className="detail-note">No quote has been prepared for this order.</p>
+            )}
+
+            {order.status === "awaiting-patient-approval" && (
+              <p className="detail-note">
+                <Check style={{ width: 14, height: 14, verticalAlign: "text-bottom", marginRight: 6 }} aria-hidden="true" />
+                Waiting for the patient&apos;s approval. Pharmacy staff cannot approve quotes on a patient&apos;s behalf.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="drawer-foot">
+        <Button onClick={onClose}>Close</Button>
+        {order.status === "review-needed" && (
+          stockShortage ? (
+            <Button variant="danger" onClick={() => onRequestClarification(order.id)}>
+              Flag for clarification
+            </Button>
+          ) : (
+            <Button variant="primary" type="submit" form="quote-review-form">
+              Prepare quote <ChevronRight aria-hidden="true" />
+            </Button>
+          )
+        )}
+      </div>
+    </DialogFrame>
   );
 }
