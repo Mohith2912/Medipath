@@ -2,16 +2,16 @@ import type { Metadata, Viewport } from "next";
 import "../styles.css";
 
 const description =
-  "A role-specific pharmacy workspace for professionally reviewed quotes and accountable fulfilment. Demo data only.";
+  "Coordinate incoming prescription orders, transparent pricing quotes, dispensary inventory, and approved fulfilment in one calm, role-based workspace.";
 
 export const metadata: Metadata = {
-  title: "MediPath Pharmacy Workspace",
+  title: "MediPath Pharmacy Portal",
   description,
   openGraph: {
-    title: "MediPath Pharmacy Workspace",
+    title: "MediPath Pharmacy Portal",
     description,
     type: "website",
-    siteName: "MediPath",
+    siteName: "MediPath Pharmacy",
   },
   icons: {
     icon: "/medipath-logo.png",
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#edf3fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#090d1e" },
+    { media: "(prefers-color-scheme: light)", color: "#EDF5FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E1624" },
   ],
 };
 

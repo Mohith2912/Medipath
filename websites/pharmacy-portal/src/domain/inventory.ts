@@ -59,7 +59,7 @@ export function getInventoryAlerts(
           productName: product.name,
           type: "low-stock",
           severity: available === 0 ? "critical" : "warning",
-          summary: available === 0 ? "No usable sample stock" : "Below configured reorder point",
+          summary: available === 0 ? "Out of usable stock" : "Below configured reorder point",
           detail: `${available} available · reorder point ${product.reorderPoint}`,
         });
       }
@@ -109,7 +109,7 @@ export function getOrderAvailability(
     const required = (demandedByProduct.get(product.id) ?? 0) + line.quantity;
     demandedByProduct.set(product.id, required);
     if (getAvailableQuantity(product, now) < required) {
-      issues.push(`${line.label} is short in the synthetic stock snapshot.`);
+      issues.push(`${line.label} is short in available dispensary stock.`);
     }
   }
 

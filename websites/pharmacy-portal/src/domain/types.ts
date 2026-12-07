@@ -6,7 +6,23 @@ export type PageId =
   | "reservations"
   | "fulfilment"
   | "alerts"
-  | "analytics";
+  | "analytics"
+  | "settings";
+
+export type StatusKind =
+  | "pending"
+  | "confirmed"
+  | "arrived"
+  | "cancelled"
+  | "current"
+  | "stale"
+  | "unknown"
+  | "available"
+  | "unavailable"
+  | "not-offered"
+  | "review"
+  | "completed"
+  | "ready";
 
 export type OrderStatus =
   | "review-needed"
@@ -15,8 +31,6 @@ export type OrderStatus =
   | "reserved"
   | "ready-for-pickup"
   | "fulfilled";
-
-export type StockCondition = "in-stock" | "limited" | "unavailable";
 
 export interface PrescriptionLine {
   id: string;
@@ -38,6 +52,7 @@ export interface PharmacyOrder {
   prescriberLabel: string;
   receivedAt: string;
   updatedAt: string;
+  createdAt?: string;
   status: OrderStatus;
   lines: PrescriptionLine[];
   quoteId?: string;
@@ -131,7 +146,7 @@ export interface FacilitySample {
   name: string;
   reading: string;
   reportedAt: string;
-  state: "sample-only" | "not-connected";
+  state: "connected" | "not-connected";
 }
 
 export interface MonthlyMetric {
