@@ -8,6 +8,9 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    if (!body.id || typeof body.title !== "string" || typeof body.detail !== "string" || typeof body.occurredAt !== "string") {
+      return NextResponse.json({ error: "Invalid activity payload" }, { status: 400 });
+    }
     const event = addActivityEvent(body);
     return NextResponse.json({ success: true, event });
   } catch (error) {

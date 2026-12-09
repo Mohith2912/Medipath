@@ -9,6 +9,14 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    const required = ["id", "patient", "service", "clinician", "date", "time", "status", "type", "updated"];
+    const missing = required.filter((key) => typeof body[key] !== "string" || !body[key].trim());
+    if (missing.length) {
+      return NextResponse.json({ error: `Missing required fields: ${missing.join(", ")}` }, { status: 400 });
+    }
+    if (!["pending", "confirmed", "cancelled", "arrived"].includes(body.type)) {
+      return NextResponse.json({ error: "Invalid appointment type" }, { status: 400 });
+    }
     const created = await createAppointment(body);
     return NextResponse.json({ success: true, appointment: created });
   } catch (error: any) {

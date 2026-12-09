@@ -8,6 +8,9 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    if (!body.id || !body.patientReference || !body.prescriptionReference || !Array.isArray(body.lines) || body.lines.length === 0) {
+      return NextResponse.json({ error: "Invalid order payload" }, { status: 400 });
+    }
     const order = upsertOrder(body);
     return NextResponse.json({ success: true, order });
   } catch (error) {

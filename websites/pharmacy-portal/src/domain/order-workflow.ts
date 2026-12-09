@@ -5,7 +5,7 @@ import { getOrderAvailability } from "./inventory";
 const permittedTransitions: Record<OrderStatus, readonly OrderStatus[]> = {
   "review-needed": ["needs-clarification"],
   "needs-clarification": [],
-  "awaiting-patient-approval": [],
+  "awaiting-patient-approval": ["reserved"],
   reserved: ["ready-for-pickup"],
   "ready-for-pickup": ["fulfilled"],
   fulfilled: [],
@@ -67,6 +67,13 @@ export function transitionOrder(
 ): PharmacyOrder {
   if (!permittedTransitions[order.status].includes(nextStatus)) {
     throw new Error(`Cannot move this order from ${order.status} to ${nextStatus}.`);
+  }
+
+  if (
+    nextStatus === "reserved" &&
+    (!order.patientApprovedQuoteId || !order.stockReservationReference)
+  ) {
+    throw new Error("Patient approval and a stock reservation reference are required before reserving stock.");
   }
 
   if (
